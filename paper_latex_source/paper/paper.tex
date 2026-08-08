@@ -34,6 +34,13 @@ and Its Causal Propagation}}
 
 \maketitle
 
+\begin{center}
+\textbf{Code and data:} \url{https://github.com/elianalfonsolopezpreciado/entcurv} \\
+\emph{Free and open source (MIT license). Includes the full \texttt{entcurv} package, the
+\texttt{ibm\_validation} real-hardware pipeline, all example results, this paper's
+\LaTeX{} source, and a detailed technical documentation set (\texttt{docs/}).}
+\end{center}
+
 \begin{abstract}
 We propose an effective curvature measure, $K_v$, defined as the discrete
 radial second difference of entanglement entropy around a node of a graph
@@ -66,8 +73,9 @@ time. We discuss these results in the context of proposals connecting
 entanglement and emergent geometry, being explicit about what has and
 has not been established, and outline what would be required to connect
 more directly to gravitational dynamics. All code and numerical
-experiments are reproducible from an accompanying open Python
-implementation.
+experiments are reproducible from an accompanying open-source Python
+implementation, freely available at
+\url{https://github.com/elianalfonsolopezpreciado/entcurv}.
 \end{abstract}
 
 \section{Introduction}
@@ -446,7 +454,7 @@ as a function of $t$ and of the graph distance $d_G(v, v_0)$. Algorithm
 
 Unless stated otherwise, results below use curvature radius $r=1$
 (Definition \ref{def:kv}), and are produced by a Python implementation
-(\texttt{entcurv}) whose correctness is checked by a suite of 25 unit
+(\texttt{entcurv}) whose correctness is checked by a suite of 21 unit
 tests, including: entropy of product states is exactly zero; the
 entanglement entropy of a Bell pair and of any nontrivial bipartition of
 a GHZ state equals 1 bit, to machine precision; entanglement entropy is
@@ -1022,16 +1030,26 @@ genuine hardware measurement of $K_v$ itself remains future work.
 
 All code, numerical experiments, and the exact random seeds used to
 generate every figure and table in this paper are implemented in an
-accompanying open-source Python package (\texttt{entcurv}), with a
-25-test unit test suite covering the entropy, curvature, dynamics, and
-bond-dimension-truncation modules used throughout. All reported
-statistics were computed from that code on the hardware described in
-Section \ref{sec:model}, with no manual post-processing of the raw
-per-run output beyond the aggregation (mean, standard deviation, and the
-threshold-based propagation front) described where each result is
+accompanying open-source Python package (\texttt{entcurv}), freely
+available under the MIT license at
+\url{https://github.com/elianalfonsolopezpreciado/entcurv}, with a
+21-test unit test suite covering the entropy, curvature, dynamics, and
+graph-generator modules used throughout, and a companion technical
+documentation set (\texttt{docs/}) covering the architecture, the
+physics model, a full API reference, and -- honestly -- which of this
+paper's figures currently lack a committed reproduction script (the
+curvature-map, size-scaling, bond-dimension, and multi-seed-statistics
+results of Section \ref{sec:results} were produced by analysis code that
+was not preserved alongside the library; the propagation-front result of
+Figure \ref{fig:propagation-ring} and everything in Section
+\ref{sec:hardware} does have a committed, one-command reproduction path).
+All reported statistics were computed from that code on the hardware
+described in Section \ref{sec:model}, with no manual post-processing of
+the raw per-run output beyond the aggregation (mean, standard deviation,
+and the threshold-based propagation front) described where each result is
 reported. The real-hardware pilot of Section \ref{sec:hardware} is
 implemented in a companion module (\texttt{ibm\_validation}, not part of
-the 25-test \texttt{entcurv} suite, since it depends on a live cloud
+the 21-test \texttt{entcurv} suite, since it depends on a live cloud
 service rather than being self-contained); it is exactly reproducible up
 to the real device's noise, and the specific reported deviations and
 correlation are tied to job \texttt{d9roetfpemts73cssj00} on
