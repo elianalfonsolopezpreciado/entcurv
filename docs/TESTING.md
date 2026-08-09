@@ -4,10 +4,11 @@
 pytest tests/ -v
 ```
 
-21 tests, all under a second, zero network access, zero randomness left
-unseeded. This document lists what each one checks and, more
-importantly, *why* — several of these tests exist specifically because
-an earlier, subtly wrong implementation passed everything except them.
+28 tests (21 in v1, plus 7 analytical-calibration tests added in v2), all
+under 15 seconds, zero network access, zero randomness left unseeded.
+This document lists what each one checks and, more importantly, *why* —
+several of these tests exist specifically because an earlier, subtly
+wrong implementation passed everything except them.
 
 ## `tests/test_graphs.py` (6 tests)
 
@@ -86,6 +87,38 @@ across every generator (`states.py`, `curvature.py`, and
   [PHYSICS_MODEL.md](PHYSICS_MODEL.md) §7 and the paper's "Reproducibility"
   section — it isn't just asserted in prose, it's a CI-checkable
   property.
+
+## `tests/test_analytical.py` (7 tests, added in v2)
+
+Calibrates `entcurv` against four canonical states with *independently
+derived* closed-form predictions, built via `entcurv/canonical_states.py`
+— see [ANALYTICAL_RESULTS.md](ANALYTICAL_RESULTS.md) for the full
+derivations. These are a different kind of test from everything above:
+the others check internal consistency and invariants; these check the
+simulation against ground truth computed by hand.
+
+- `test_product_state_zero_entropy_every_region`: trivial baseline,
+  `S(A)=0` everywhere.
+- `test_bell_pair_entropy_matches_closed_form`: `S(A)=1` iff `A` contains
+  exactly one of the pair, `0` otherwise, checked across many subsets.
+- `test_ghz_entropy_one_bit_every_nontrivial_subset`: `S(A)=1` for every
+  proper nonempty subset of a GHZ state, `0` at the empty/full endpoints.
+- `test_ghz_curvature_four_case_classification`: the exact four-value
+  classification of `K_v` on a GHZ state (`0`, `-1`, `+1`, `0` depending
+  on where the ball sequence crosses proper→full saturation) — the
+  strongest of these checks, since it pins down `K_v`'s *value*, not just
+  `S(A)`.
+- `test_w_state_entropy_matches_binary_entropy_of_ball_fraction`:
+  `S(A) = H(|A|/N)` (binary Shannon entropy) for a W state, depending
+  only on subset size.
+- `test_w_state_curvature_matches_closed_form_from_ball_sizes`: `K_v(r)`
+  on a W state matches the closed form built purely from combinatorial
+  ball sizes (Eq. in ANALYTICAL_RESULTS.md §4) — the richest check, since
+  it's a smooth non-trivial function, not just `{0, ±1}`.
+- `test_w_state_is_permutation_symmetric_regardless_of_build_order`:
+  the W-state constructor gives the same physical state (same `S(A)` for
+  matching subsets) regardless of the node order used to build it, as
+  required by the state's permutation symmetry.
 
 ## What is *not* covered by this suite
 

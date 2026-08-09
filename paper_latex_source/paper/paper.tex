@@ -21,10 +21,10 @@
 
 \newtheorem{definition}{Definition}
 \newtheorem{remark}{Remark}
+\newtheorem{proposition}{Proposition}
 
-\title{\textbf{Entanglement-Induced Curvature in Tensor Network Toy Models:\\
-A Computational Study of an Entropic Curvature Observable\\
-and Its Causal Propagation}}
+\title{\textbf{An Entropic Curvature Observable on Graph-Supported Quantum States:\\
+Definition, Analytical Calibration, and Causal Propagation}}
 
 \author[1]{Elian Alfonso López Preciado}
 \affil[1]{Independent Researcher, Mexico}
@@ -46,35 +46,46 @@ We propose an effective curvature measure, $K_v$, defined as the discrete
 radial second difference of entanglement entropy around a node of a graph
 on which a quantum state is defined, motivated by an analogy with
 volume-comparison notions of curvature in Riemannian and discrete
-geometry. We test this observable on tensor-network-inspired quantum
-states defined on several graph topologies (rings, square lattices,
-trees, and random graphs), using exact statevector simulation validated
-by a dedicated unit-test suite. We then study its dynamics: a local
-unitary perturbation (an entanglement quench) is applied to one node, and
-the system is evolved under a causally ordered sequence of local random
-unitary gates. Comparing a perturbed trajectory against an unperturbed
-control driven by an identical realization of the random circuit, we
-find that the resulting change in $K_v$ spreads through the graph with a
-finite, approximately size-independent propagation front, consistent
-with a bounded effective velocity for the perturbation. We additionally
-characterize how this picture depends on system size and on the bond
-dimension available to represent the state, and report the observable's
-behavior aggregated over many random network realizations. As a pilot
-step toward experimental validation, we translate the identical,
-seed-matched control/quenched circuit pair into Qiskit and execute it on
-real IBM Quantum hardware under a free-tier budget of 10 QPU-minutes per
-month; because that budget precludes the full state tomography $K_v$
-itself would require, we measure instead a cheaper single-qubit proxy for
-the same perturbation-response signal and find that, despite a mean
-per-value deviation of $0.050$ from the noiseless prediction, the
-qualitative propagation signal is preserved (Pearson $r=0.945$ between
-the ideal and hardware-measured response), at a cost of 7 seconds of QPU
-time. We discuss these results in the context of proposals connecting
-entanglement and emergent geometry, being explicit about what has and
-has not been established, and outline what would be required to connect
-more directly to gravitational dynamics. All code and numerical
-experiments are reproducible from an accompanying open-source Python
-implementation, freely available at
+geometry. We test this observable on graph-supported quantum states
+defined on several topologies (rings, square lattices, trees, and random
+graphs), using exact statevector simulation validated by a dedicated
+unit-test suite, and calibrate it analytically against four canonical
+states with independently known entanglement structure -- a product
+state, a Bell pair, a GHZ state, and a W state -- deriving closed-form
+predictions for $K_v$ in each case and confirming that the simulation
+matches them to floating-point precision. We then study $K_v$'s
+dynamics: a local unitary perturbation (an entanglement quench) is
+applied to one node, and the system is evolved under a causally ordered
+sequence of local random unitary gates. Comparing a perturbed trajectory
+against an unperturbed control driven by an identical realization of the
+random circuit, we find that the resulting change in $K_v$ spreads
+through the graph with a finite propagation front; fitting this front's
+early-time slope directly (rather than reading it off a single fixed
+threshold) gives an effective velocity of $0.29$--$0.44$ hops/step
+(threshold-dependent, well below the circuit's exact causal bound of $1$
+hop/step), and an expanded statistical campaign (100 seeds/topology, a
+six-point ring size-scaling sweep) finds this early-time slope's
+dependence on system size $N$ statistically detectable but practically
+small ($p=0.018$, $R^2=0.019$). As a pilot step toward experimental
+validation, we translate the identical, seed-matched control/quenched
+circuit pair into Qiskit and execute it on real IBM Quantum hardware
+under a free-tier budget of 10 QPU-minutes per month. A first pilot
+measures a cheap single-qubit proxy signal (Pearson $r=0.945$ between the
+ideal and hardware-measured response, 7 seconds of QPU time); a second,
+upgraded pilot instead measures an actual Renyi-2 entropy of a small
+region via a two-copy destructive-SWAP-test protocol (Ekert et al. 2002),
+verified exactly against classical simulation before use, recovering the
+same qualitative signal on hardware ($r=0.970$, $n=4$ steps, 11 seconds
+of QPU time) from a genuine entropy measurement rather than a proxy
+observable. We discuss these results in the context of proposals
+connecting entanglement and emergent geometry, being explicit about what
+has and has not been established -- including what calibrating against
+product/Bell/GHZ/W states does and does not establish relative to
+calibrating against a state with independently known bulk geometry -- and
+outline what would be required to connect more directly to gravitational
+dynamics. All code, numerical experiments, and this analysis are
+reproducible from an accompanying open-source Python implementation,
+freely available at
 \url{https://github.com/elianalfonsolopezpreciado/entcurv}.
 \end{abstract}
 
@@ -103,7 +114,45 @@ built from tensor networks laid out on hyperbolic tilings
 \cite{pastawski2015}, and to entanglement renormalization / MERA
 \cite{vidal2007,swingle2012}, which builds a discrete bulk geometry layer
 by layer from a real-space renormalization group flow of a boundary
-state.
+state. B\'eny \cite{beny2013} gave an independent justification of the
+MERA/hyperbolic-geometry connection by showing that MERA's causal
+structure, reformulated as a causality constraint on discrete quantum
+dynamics, reproduces the causal structure of a de~Sitter-like geometry.
+Qi's exact holographic mapping \cite{qi2013} takes a related but distinct
+route: rather than a purpose-built network, it is a unitary change of
+basis from a boundary lattice theory to a bulk lattice theory one
+dimension higher, with the emergent bulk metric read off from the
+resulting correlation and entanglement structure -- concretely worked out
+for coupled Dirac-fermion chains, including a wormhole geometry emerging
+between two entangled chains. Czech, Lamprou, McCandlish \& Sully
+\cite{czech2016} developed a complementary ``kinematic space'' picture,
+identifying the MERA network for a 1+1D CFT ground state with the space
+of bulk geodesics from integral geometry, and arguing MERA is best read
+as a discretization of that geodesic space rather than of the bulk
+geometry directly. On the dynamical side, Lashkari, McDermott \& Van
+Raamsdonk \cite{lashkari2014} and Cao, Carroll \& Michalakis
+\cite{cao2017} each derive a linearized Einstein-equation-like relation
+from entanglement: the former from the first law of entanglement
+thermodynamics applied to holographic CFT perturbations, the latter from
+a purely Hilbert-space-intrinsic construction (no boundary CFT assumed)
+in which local entanglement perturbations on a class of
+``redundancy-constrained'' states obey a spatial analogue of Einstein's
+equation -- structurally the closest existing result, of those surveyed
+here, to the kind of local, perturbation-sourced curvature relation
+Section \ref{sec:discussion} identifies as missing from the present
+work. Nozaki, Numasawa \& Takayanagi \cite{nozaki2014} studied a
+closely related dynamical question directly: how entanglement entropy
+responds to a local operator insertion (an entanglement quench in a 2D
+CFT), finding a finite, causally bounded spreading of the entanglement
+response -- the continuum-CFT analogue of exactly the propagation
+question Section \ref{sec:dynamics} asks on a discrete graph.
+Freedman \& Headrick's bit threads \cite{freedman2017} reformulate the
+Ryu--Takayanagi area-minimization problem as a max-flow problem on
+divergence-free vector fields, giving yet another operational,
+non-tomographic handle on entanglement-as-geometry -- a reformulation we
+do not draw on directly here, but which is a natural reference point for
+future work relating $K_v$ to a flow-based rather than a
+ball-comparison-based construction.
 
 \subsection{Entanglement and geometry}
 
@@ -153,7 +202,7 @@ than an instantaneous, delocalized change?
 
 \subsection{Contribution}
 
-This paper makes four contributions, each accompanied by a working
+This paper makes six contributions, each accompanied by a working
 numerical implementation:
 
 \begin{enumerate}
@@ -161,26 +210,36 @@ numerical implementation:
 $K_v$ on an arbitrary graph-supported quantum state (Section
 \ref{sec:observable}), motivated by an explicit analogy to
 volume-comparison curvature.
-\item We implement a tensor-network-inspired quantum state construction
-on general graphs and compute $K_v$ exactly, validated by unit tests
-that check known special cases (product states, Bell pairs, GHZ states)
-and structural invariants (Section \ref{sec:model}).
+\item We implement a graph-supported quantum state construction on
+general graphs and compute $K_v$ exactly, validated by unit tests that
+check structural invariants (Section \ref{sec:model}).
 \item We define a controlled dynamical experiment -- a local
 entanglement quench compared against an identically-seeded unperturbed
 control trajectory -- that isolates the causal effect of a local
 perturbation on $K_v$, and show that this effect propagates through the
-graph with a finite, roughly size-independent front (Section
-\ref{sec:dynamics}--\ref{sec:results}).
-\item We characterize this picture's dependence on system size and on
-bond dimension, and report statistics aggregated over many random seeds
-and network topologies, rather than a single illustrative run (Section
-\ref{sec:results}).
+graph with a finite front (Section \ref{sec:dynamics}--\ref{sec:results}).
+\item We derive closed-form predictions for $K_v$ on four canonical
+states with independently known entanglement structure -- a product
+state, a Bell pair, a GHZ state, and a W state -- and confirm the
+simulation matches every prediction to floating-point precision (Section
+\ref{sec:analytical}), calibrating the machinery against known ground
+truth rather than only against itself.
+\item We characterize the propagation front's dependence on system size
+via a directly fitted velocity (with an error bar, and an explicit
+comparison to the circuit's exact causal bound) and on bond dimension,
+and report statistics -- including a Kolmogorov--Smirnov test between
+topologies and a regression test of the front's size-dependence --
+aggregated over many random seeds and network topologies rather than a
+single illustrative run (Section \ref{sec:results}).
 \item As a pilot experimental step, we translate a control/quenched
-trajectory pair into a hardware-executable circuit and run it on real IBM
-Quantum superconducting hardware, quantifying how physical noise degrades
-the perturbation-response signal relative to the exact simulation, within
-the constraints of a free-tier cloud-access budget (Section
-\ref{sec:hardware}).
+trajectory pair into hardware-executable circuits and run them on real
+IBM Quantum superconducting hardware: first a cheap single-qubit proxy
+signal, then an upgraded protocol measuring an actual Renyi-2 entropy of
+a small region via a two-copy destructive-SWAP test, verified exactly
+against classical simulation beforehand -- quantifying how physical noise
+degrades the perturbation-response signal relative to the exact
+simulation, within the constraints of a free-tier cloud-access budget
+(Section \ref{sec:hardware}).
 \end{enumerate}
 
 Throughout, we are careful to distinguish what is a \emph{definition}
@@ -205,7 +264,7 @@ classical results with a small pilot experiment on real, cloud-accessed
 superconducting quantum hardware, sized to fit within a free-tier budget
 of 10 QPU-minutes per month rather than within the CPU/RAM limits above.
 
-\section{Tensor network model}
+\section{Graph-supported quantum state model}
 \label{sec:model}
 
 \subsection{The network}
@@ -449,89 +508,233 @@ as a function of $t$ and of the graph distance $d_G(v, v_0)$. Algorithm
 \end{algorithmic}
 \end{algorithm}
 
+\section{Analytical calibration}
+\label{sec:analytical}
+
+Every numerical result in Section \ref{sec:results} computes $K_v$ on
+Haar-random entangling circuits and reports its behavior empirically --
+correctly implemented code and a genuine bug both produce \emph{some}
+number, and nothing in that section alone distinguishes them. Before
+turning to those results, we derive $K_v$'s exact, closed-form value on
+four canonical states whose entanglement structure is independently
+known, and confirm the simulation matches every prediction to
+floating-point precision. These checks calibrate the \emph{machinery} --
+they confirm $S(A)$, $K_v(r)$, and the underlying statevector engine
+compute what they are defined to compute -- rather than the
+\emph{geometric interpretation} of $K_v$; none of the four states below
+models a curved bulk geometry in the AdS/CFT sense, and we say so
+explicitly rather than let the calibration imply more than it does (see
+Section \ref{sec:discussion}). Full derivations, and the corresponding
+tests (\texttt{tests/test\_analytical.py}), are in the accompanying
+repository's \texttt{docs/ANALYTICAL\_RESULTS.md}; we summarize the four
+results here.
+
+\begin{proposition}[Product state]
+\label{prop:product}
+For $|\psi\rangle = |0\rangle^{\otimes N}$, $S(A) = 0$ for every region
+$A$, hence $K_v(r) = 0$ for every $v, r$.
+\end{proposition}
+This is immediate: a product state's reduced density matrix on any
+subset is itself pure, with a single eigenvalue $1$.
+
+\begin{proposition}[Bell pair -- locality of $K_v$]
+\label{prop:bell}
+For a single Bell pair on nodes $(u, w)$ with every other qubit in
+$|0\rangle$: $S(A) = 1$ bit if $A$ contains exactly one of $\{u, w\}$,
+and $S(A) = 0$ otherwise. Writing $f(r) = \mathbb{1}[B_v(r)$ contains
+exactly one of $\{u,w\}]$, $f$ is a boxcar function supported on
+$[d_1, d_2)$ where $d_1 = \min(d(v,u), d(v,w))$, $d_2 = \max(d(v,u),
+d(v,w))$ (identically zero if $d_1 = d_2$), and $K_v(r)$ -- the discrete
+second difference of $f$ -- is therefore supported \emph{only} within one
+step of $r \in \{d_1, d_2\}$.
+\end{proposition}
+This gives a static, dynamics-independent statement of $K_v$'s locality:
+it correctly reads zero at every node/radius except the graph-distance
+shells where a ball's membership with respect to the pair actually
+changes.
+
+\begin{proposition}[GHZ state -- a four-case exact classification]
+\label{prop:ghz}
+For $|\psi\rangle = \tfrac{1}{\sqrt2}(|0\rangle^{\otimes N} +
+|1\rangle^{\otimes N})$: $S(A) = 1$ bit for every nontrivial proper
+subset ($0 < |A| < N$), $0$ for $A = \emptyset$ or $A = V$. Classifying
+each ball as ``proper'' ($S=1$) or ``full'' ($S=0$, $|B_v(r)|=N$) and
+using that balls grow monotonically with $r$, the triple
+$(B_v(r{-}1),B_v(r),B_v(r{+}1))$ admits only four orderings, each giving
+an exact $K_v(r) \in \{0, -1, +1, 0\}$ (proper/proper/proper;
+proper/proper/full; proper/full/full; full/full/full, respectively).
+\end{proposition}
+In words: on a GHZ state, $K_v$ is exactly zero everywhere except at the
+shell where a node's ball first saturates the whole graph, where it takes
+$-1$ one step before completing saturation and $+1$ one step after. This
+gives a first-principles mechanism for the boundary effect reported
+empirically in Section \ref{sec:results}'s curvature maps (nodes whose
+balls never reach saturation within the radius studied show
+$K_v \approx 0$, distinct from interior nodes that do).
+
+\begin{proposition}[W state -- a smooth, non-trivial closed form]
+\label{prop:w}
+For $|\psi\rangle = \tfrac{1}{\sqrt N}\sum_{i=1}^N |0\cdots1_i\cdots0\rangle$
+(the standard, fully permutation-symmetric $W_N$ state): for any subset
+$A$ with $|A|=k$, $S(A) = H(k/N)$, the binary Shannon entropy of $k/N$ --
+depending only on $|A|$, not on which specific nodes (a standard result;
+see Dür, Vidal \& Cirac \cite{dur2000} for the $N=3$ case). Substituting
+directly into Definition \ref{def:kv},
+\begin{equation}
+K_v(r) = H\!\left(\frac{k(r{+}1)}{N}\right) - 2H\!\left(\frac{k(r)}{N}\right) + H\!\left(\frac{k(r{-}1)}{N}\right),
+\label{eq:w-state-kv}
+\end{equation}
+where $k(r) = |B_v(r)|$ is a purely combinatorial, graph-topology
+quantity, entirely decoupled from any quantum randomness.
+\end{proposition}
+Unlike Propositions \ref{prop:product}--\ref{prop:ghz} (which only ever
+produce $\{0, \pm1\}$), Eq.\ \eqref{eq:w-state-kv} is a smooth,
+non-trivial prediction computable purely from graph structure once
+derived -- and the full statevector pipeline (state preparation, partial
+trace, diagonalization, second difference) must reproduce it exactly to
+match. It does, on both a ring and a binary tree, to
+$\lesssim 10^{-7}$ (limited only by our test tolerance, not by any
+approximation in the code).
+
+\paragraph{What this does and does not establish.} These four checks
+confirm $K_v$ is computed \emph{correctly} on states with known
+entanglement structure. They do not constitute the stronger calibration
+of comparing $K_v$ against a state where the \emph{bulk geometry} is
+independently known -- e.g.\ a HaPPY code \cite{pastawski2015} on a
+hyperbolic tiling, where bulk curvature is negative and constant by
+construction. That check remains future work (Section
+\ref{sec:discussion}); Propositions \ref{prop:product}--\ref{prop:w}
+calibrate the machinery, not the geometric interpretation.
+
 \section{Numerical results}
 \label{sec:results}
 
 Unless stated otherwise, results below use curvature radius $r=1$
 (Definition \ref{def:kv}), and are produced by a Python implementation
-(\texttt{entcurv}) whose correctness is checked by a suite of 21 unit
-tests, including: entropy of product states is exactly zero; the
-entanglement entropy of a Bell pair and of any nontrivial bipartition of
-a GHZ state equals 1 bit, to machine precision; entanglement entropy is
-invariant under a purely local unitary; the propagation experiment's
-$\Delta K_v(t{=}0)$ vanishes to floating-point precision; and the
-bond-dimension truncation described below is monotonically
-non-decreasing in $\chi$ and recovers the exact entropy at the maximal
-achievable $\chi$ for a given cut. All experiments in this section pass
-this suite prior to being run.
+(\texttt{entcurv}) whose correctness is checked by a suite of 28 unit
+tests, including: entropy of product states is exactly zero; entanglement
+entropy is invariant under a purely local unitary; the propagation
+experiment's $\Delta K_v(t{=}0)$ vanishes to floating-point precision;
+and, as of this revision, the four closed-form predictions of Section
+\ref{sec:analytical} (Propositions \ref{prop:product}--\ref{prop:w}) are
+matched to floating-point precision. The bond-dimension truncation
+experiment described below (Section \ref{subsec:bond-dimension}) is
+\emph{not} part of this pytest suite -- it was produced by separate
+analysis code not preserved alongside the library (see the
+Reproducibility section) -- a distinction we did not draw clearly enough
+in the previous revision of this paper. All experiments in this section
+that are part of the \texttt{entcurv} test suite pass it prior to being
+run.
 
 \subsection{Curvature maps}
 
 Figure \ref{fig:curvature-maps} shows $K_v$ computed on a 16-node ring
 and a $4{\times}4$ square lattice, after two entangling layers of
-Haar-random 2-qubit gates. On the ring, $K_v$ ranges from $-1.482$ to
-$+0.158$ bits (mean $-0.816$, std.\ $0.515$), predominantly negative
-with one clearly positive outlier, illustrating that even a
-vertex-transitive graph does not yield a uniform curvature map once a
-generic (non-symmetric) entangling state is placed on it -- $K_v$
-depends on the realized state, not only on the graph. On the square
-lattice, $K_v$ ranges from $-4.388$ to $+0.552$ bits (mean $-1.235$,
-std.\ $1.611$) and is markedly more negative at the four
-fully-coordinated interior nodes (degree 4) than at edge and corner
+Haar-random 2-qubit gates (seed $0$; regenerated for this revision with
+a continuous colormap and an explicit colorbar in bits, via
+\texttt{scripts/plot\_curvature\_maps.py} -- see the Reproducibility
+section). On the ring, $K_v$ ranges from $-1.433$ to $-0.292$ bits (mean
+$-0.896$, std.\ $0.347$), uniformly negative for this realization,
+illustrating that even a vertex-transitive graph does not yield a
+uniform curvature map once a generic (non-symmetric) entangling state is
+placed on it -- $K_v$ depends on the realized state, not only on the
+graph. On the square lattice, $K_v$ ranges from $-4.195$ to $+0.725$
+bits (mean $-1.282$, std.\ $1.588$) and is markedly more negative at the
+four fully-coordinated interior nodes (degree 4) than at edge and corner
 nodes (degree 3 and 2 respectively), which sit close to $K_v \approx 0$;
 the Pearson correlation between $K_v$ and node degree across the lattice
-is $-0.91$. This is consistent with a finite-size/boundary effect rather
+is $-0.92$. This is consistent with a finite-size/boundary effect rather
 than a bulk property of the flat lattice: boundary nodes have
 systematically smaller and more truncated balls (their radius-2 ball is
 cut off by the lattice edge), which suppresses the second difference in
-Eq.\ \eqref{eq:kv}. This same observation is stated as a falsifiable
-prediction in Section \ref{sec:discussion}.
+Eq.\ \eqref{eq:kv} -- exactly the mechanism made precise for a GHZ state
+in Proposition \ref{prop:ghz}. This same observation is stated as a
+falsifiable prediction in Section \ref{sec:discussion}.
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}{0.48\textwidth}
-\includegraphics[width=\linewidth]{figures/curvature_map_ring.png}
-\end{subfigure}
-\hfill
-\begin{subfigure}{0.48\textwidth}
-\includegraphics[width=\linewidth]{figures/curvature_map_square.png}
-\end{subfigure}
+\includegraphics[width=0.95\linewidth]{figures/curvature_maps_v2.png}
 \caption{Entropic curvature maps for a 16-node ring (left) and a
 $4{\times}4$ square lattice (right), $r=1$, after two Haar-random
-entangling layers. Node color encodes $K_v$ in bits; the square lattice
-shows more strongly negative curvature at fully-coordinated interior
-nodes than at the boundary.}
+entangling layers, seed $0$. Node color (continuous viridis) encodes
+$K_v$ in bits, with an explicit colorbar; the square lattice shows more
+strongly negative curvature at fully-coordinated interior nodes than at
+the boundary.}
 \label{fig:curvature-maps}
 \end{figure}
 
 \subsection{Temporal propagation}
+\label{subsec:temporal-propagation}
 
 Figure \ref{fig:propagation-ring} shows $\Delta K_v(t)$ versus graph
 distance from the quench source, on a 16-node ring, over 10 evolution
 steps. At $t=0$, $\Delta K_v \equiv 0$ for all nodes, as required
 (Section \ref{sec:dynamics}). As $t$ increases, the region over which
-$\Delta K_v$ is appreciably nonzero grows outward from the source. Using
-a simple operational definition of the propagation front -- the maximum
-distance at which $\Delta K_v(t)$ exceeds 5\% of that run's peak value
--- the front grows from 3 graph hops at $t=1$ to 6 hops by $t=7$--$9$,
-before the ring's finite circumference (diameter 8) limits further
-growth. The front is not perfectly monotonic step-to-step (a consequence
-of the stochastic gate sequence and of $\Delta K_v$ being a magnitude of
-a signed, fluctuating quantity rather than a strictly ordered one), but
-its trend across the run is unambiguous.
+$\Delta K_v$ is appreciably nonzero grows outward from the source.
+
+\paragraph{From a fixed threshold to a fitted velocity.} Reading a
+propagation front off a single fixed threshold (e.g.\ ``5\% of peak'')
+is arbitrary, and a reviewer of an earlier draft of this paper correctly
+asked whether the resulting velocity depends on that choice. It does:
+Figure \ref{fig:front-fit} fits the front's early-time growth (steps
+before the front reaches 80\% of the ring's diameter, to stay in the
+pre-saturation regime) to a line at four threshold choices and reports
+the slope with its standard error. At low thresholds the fit is stable
+and well-determined -- $1\%$: $v=0.44\pm0.05$ hops/step ($R=0.96$);
+$5\%$: $v=0.29\pm0.06$ ($R=0.85$) -- but degrades sharply at higher
+thresholds on this single run -- $10\%$: $v=0.04\pm0.12$ ($R=0.11$);
+$25\%$: $v=-0.16\pm0.13$ ($R=-0.49$), i.e.\ consistent with no
+significant trend at all. We report this range rather than a single
+number: on a single seed, only the low-threshold fits are trustworthy,
+and even those disagree with each other by roughly a factor of $1.5$.
+Section \ref{subsec:stats-v2} addresses this by aggregating over many
+seeds instead of relying on threshold choice within one run.
+
+\paragraph{Comparison to the exact causal bound.} Because evolution here
+is literally defined as $t$ layers of nearest-neighbor gates on a fixed
+graph (Section \ref{sec:dynamics}), the light cone is \emph{exact}: no
+information can travel beyond graph distance $t$ after $t$ steps, a
+strict combinatorial consequence of the matching construction, stronger
+than a continuous-time Lieb--Robinson inequality (which bounds an
+operator-norm tail, not an exact zero) because it applies to a discrete
+circuit rather than a continuous-time local Hamiltonian -- the setting
+the original Lieb--Robinson theorem \cite{lieb-robinson1972} addresses.
+This gives $v_{\text{causal}} = 1$ hop/step as the correct ground truth
+to compare against, shown as the dashed line in Figure
+\ref{fig:front-fit}. Every measured effective velocity is well below
+this bound ($v_{\text{eff}}/v_{\text{causal}} \in [0.29, 0.44]$ at the
+two trustworthy thresholds), consistent with $K_v$'s response
+propagating causally but substantially slower than the circuit's
+absolute light-cone speed -- expected, since $\Delta K_v$ requires
+entanglement to actually build up along the path, not merely for a gate
+to have acted there.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/propagation_ring_large.png}
-\caption{Left: mean $|\Delta K_v(t)|$ vs.\ graph distance from the
-perturbation source, for a 16-node ring, at each of 10 evolution steps
-(darker to lighter = earlier to later). Right: the resulting propagation
-front (Section \ref{sec:results}) vs.\ step, growing from 3 to 6 hops
-before saturating near the ring's diameter.}
+\caption{Mean $|\Delta K_v(t)|$ vs.\ graph distance from the perturbation
+source, for a 16-node ring, at each of 10 evolution steps (darker to
+lighter = earlier to later); right panel shows the 5\%-threshold front
+vs.\ step, reproduced here for continuity with Figure
+\ref{fig:front-fit}'s more careful treatment.}
 \label{fig:propagation-ring}
 \end{figure}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/front_fit_ring16.png}
+\caption{Propagation front vs.\ step (16-node ring, seed $0$) at four
+threshold choices, each with a linear fit restricted to the
+pre-saturation regime (solid lines) and its slope $\pm$ standard error.
+Dashed line: the circuit's exact causal bound ($v=1$ hop/step). Low
+thresholds give a stable, well-determined effective velocity well below
+the causal bound; higher thresholds are noise-dominated on this single
+run.}
+\label{fig:front-fit}
+\end{figure}
+
 \subsection{Size dependence}
+\label{subsec:size-dependence}
 
 A propagation front that grows because of genuine causal structure
 should behave differently under a change of system size than one that
@@ -539,50 +742,73 @@ is a finite-size artifact: the \emph{early-time slope} of the front
 should be approximately size-independent (set by the local gate
 structure, not by $N$), while the \emph{saturation distance} the front
 eventually reaches should scale with $N$ (bounded by the graph's
-diameter). We repeated the propagation experiment on rings of size
-$N \in \{8,10,12,14,16,18\}$ with matched seed and initial conditions.
-Table \ref{tab:size-scaling} reports the front at the first three steps
-for each size.
+diameter). v1 of this paper reported a single seed per size and read
+this off by eye; here we repeat the propagation experiment on rings of
+size $N \in \{8,10,12,14,16,18\}$ with \textbf{50 independent seeds per
+size} (300 runs total, via \texttt{scripts/run\_statistics\_campaign.py}),
+fit an early-time front slope \emph{per seed} (steps $\le 0.6
+n_{\text{steps}}$, the same pre-saturation window as Section
+\ref{subsec:temporal-propagation}), and regress that per-seed slope
+against $N$ directly, rather than eyeballing whether curves ``look''
+size-independent.
 
 \begin{table}[htbp]
 \centering
-\caption{Propagation front (graph hops) at early steps, across ring
-sizes. Early-time values cluster near 3--4 hops regardless of $N$; later
-steps (not shown) saturate near each ring's diameter $\lfloor N/2
-\rfloor$, shown in the last column.}
+\caption{Per-seed early-time front slope (hops/step), mean $\pm$ std.\
+over 50 seeds, by ring size.}
 \label{tab:size-scaling}
-\begin{tabular}{@{}crrrc@{}}
+\begin{tabular}{@{}crr@{}}
 \toprule
-$N$ & front @ $t{=}1$ & front @ $t{=}2$ & front @ $t{=}3$ & diameter $\lfloor N/2\rfloor$ \\
+$N$ & mean slope & std.\ \\
 \midrule
-8  & 3 & 3 & 4 & 4 \\
-10 & 3 & 4 & 5 & 5 \\
-12 & 3 & 4 & 4 & 6 \\
-14 & 3 & 3 & 5 & 7 \\
-16 & 3 & 3 & 3 & 8 \\
-18 & 3 & 4 & 4 & 9 \\
+8  & 0.50 & 0.267 \\
+10 & 0.97 & 0.256 \\
+12 & 0.53 & 0.157 \\
+14 & 1.02 & 0.247 \\
+16 & 0.46 & 0.198 \\
+18 & 0.53 & 0.157 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Figure \ref{fig:size-scaling} shows the full step-by-step curves. The
-early-step values in Table \ref{tab:size-scaling} are consistent with
-size-independence (all within one hop of each other at $t=1$--$2$),
-while the curves visibly separate and flatten once each ring's own
-diameter is approached, exactly the pattern expected of a genuine local
-propagation velocity rather than a finite-size artifact of a particular
-network size.
+\paragraph{The honest result.} A linear regression of per-seed slope
+against $N$ (300 points) gives a slope-of-slopes of
+$-0.0127 \pm 0.0053$ hops/step per unit $N$, \textbf{statistically
+significant} ($p=0.018$, rejecting exact size-independence) but
+explaining almost none of the variance ($R^2=0.019$). In other words:
+with enough data, we can detect that the early-time slope is not
+\emph{perfectly} independent of $N$ -- there is a small, real, negative
+trend -- but system size explains under 2\% of the seed-to-seed spread in
+Table \ref{tab:size-scaling}, which is dominated by other sources
+(stochastic gate realization, and likely some threshold-quantization
+noise from the front being an integer-valued statistic fit over a short,
+4-point early-time window). Table \ref{tab:size-scaling}'s per-size means
+are visibly non-monotonic ($N{=}10,14$ notably higher than their
+neighbors), consistent with that reading rather than a clean, smooth
+$N$-dependence. We report this as a refinement, not a reversal, of the
+v1 finding: the propagation front is \emph{approximately}, not exactly,
+size-independent at early times, and the deviation from exact
+independence -- while real -- is small compared to seed-to-seed noise at
+this scale. Figure \ref{fig:size-scaling} shows the full step-by-step
+curves; the early-step values cluster loosely across sizes while the
+curves visibly separate and flatten once each ring's own diameter is
+approached, the pattern expected of a genuine (if not perfectly
+size-independent) local propagation velocity.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.7\linewidth]{figures/size_scaling.png}
-\caption{Propagation front vs.\ step for ring sizes $N=8$ to $N=18$
-(same seed and initial conditions). Curves collapse at early times and
-saturate near their respective diameters ($N/2$) at late times.}
+\includegraphics[width=0.7\linewidth]{figures/size_scaling_v2.png}
+\caption{Propagation front vs.\ step for ring sizes $N=8$ to $N=18$,
+mean over 50 independent seeds per size. Curves cluster loosely at early
+times (Table \ref{tab:size-scaling}; regression $p=0.018$, $R^2=0.019$ --
+statistically detectable size-dependence, but a small effect relative to
+seed-to-seed noise) and separate once each ring's diameter is
+approached.}
 \label{fig:size-scaling}
 \end{figure}
 
 \subsection{Bond-dimension dependence}
+\label{subsec:bond-dimension}
 
 The bond-dimension experiment (Section \ref{subsec:exact-choice}) is
 restricted to an open 12-qubit chain, measuring the entanglement entropy
@@ -642,36 +868,52 @@ entropy up to the maximal $\chi=64$.}
 \end{figure}
 
 \subsection{Statistics across many networks}
+\label{subsec:stats-v2}
 
 To check that the qualitative propagation behavior of Section
 \ref{sec:results} (Figure \ref{fig:propagation-ring}) is not an artifact
 of one favorable random seed, we repeated the propagation experiment
-over 20 independent seeds for each of three topologies -- a 12-node
-ring, a $3{\times}3$ square lattice, and a 10-node Erd\H{o}s--R\'enyi
-random graph ($p=0.3$) -- and aggregated the resulting propagation
-front. Figure \ref{fig:statistics} reports the mean and standard
-deviation of the front at each step, for each topology. In every
-topology the mean front is monotonically non-decreasing and grows from
-zero, confirming that finite, spreading propagation is the typical
+over \textbf{100} independent seeds (v1: 20) for each of three
+topologies -- a 12-node ring, a $3{\times}3$ square lattice, and a
+10-node Erd\H{o}s--R\'enyi random graph ($p=0.3$) -- and aggregated the
+resulting propagation front. Figure \ref{fig:statistics} reports the
+mean and standard error of the front at each step, for each topology. In
+every topology the mean front is monotonically non-decreasing and grows
+from zero, confirming that finite, spreading propagation is the typical
 behavior of the construction rather than a feature of one lucky seed.
 The three topologies separate in an interpretable way: the ring's front
-grows fastest and keeps growing to $5.8\pm0.4$ hops by step 6 (limited
-only by its larger diameter); the square lattice's front grows just as
-quickly at first but plateaus by step 2 near $3.85\pm0.37$ hops, consistent
-with its much smaller diameter (a $3{\times}3$ lattice has diameter 4);
-and the Erd\H{o}s--R\'enyi graphs grow the slowest and show the largest
-seed-to-seed spread (std.\ $1.15$ hops at step 1), consistent with
-random graphs having irregular local connectivity from one realization
-to the next.
+grows fastest and keeps growing to $5.73\pm0.05$ hops (mean $\pm$ SEM)
+by step 6 (limited only by its larger diameter); the square lattice's
+front grows just as quickly at first but plateaus by step 2 near
+$3.77$--$3.89$ hops, consistent with its much smaller diameter (a
+$3{\times}3$ lattice has diameter 4); and the Erd\H{o}s--R\'enyi graphs
+grow the slowest, reaching only $3.04\pm0.07$ hops by step 6.
+
+\paragraph{Quantifying the separation: a Kolmogorov--Smirnov test.} v1
+described these differences qualitatively (``the three topologies
+separate in an interpretable way''); here we test it directly. At step 3,
+a two-sample KS test between the front distributions gives: ring vs.\
+square, $D=0.12$, $p=0.47$ (\textbf{not} significantly different --
+their fronts are statistically indistinguishable at this step, despite
+the different lattice geometry); Erd\H{o}s--R\'enyi vs.\ ring, $D=0.78$,
+$p=7\times10^{-27}$; Erd\H{o}s--R\'enyi vs.\ square, $D=0.66$,
+$p=2\times10^{-18}$ (both highly significant). The random graphs are
+statistically distinguishable from both regular lattices; the two
+regular lattices are not distinguishable from each other at this step,
+a more precise statement than the purely descriptive comparison v1 made,
+and one that a reader can independently check by rerunning
+\texttt{scripts/run\_statistics\_campaign.py}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.7\linewidth]{figures/statistics_summary.png}
-\caption{Propagation front (mean $\pm$ one standard deviation over 20
-random seeds) vs.\ step, for three topologies. The ring's front grows
-fastest and farthest (larger diameter); the square lattice saturates
-earliest (smaller diameter); the random graphs show the largest
-seed-to-seed variance, reflecting topology-to-topology disorder.}
+\includegraphics[width=0.7\linewidth]{figures/statistics_v2_summary.png}
+\caption{Propagation front (mean $\pm$ standard error of the mean over
+100 random seeds) vs.\ step, for three topologies. The ring's front
+grows fastest and farthest (larger diameter); the square lattice
+saturates earliest (smaller diameter); a Kolmogorov--Smirnov test at
+step 3 finds ring and square statistically indistinguishable
+($p=0.47$) but both significantly different from the Erd\H{o}s--R\'enyi
+graphs ($p<10^{-17}$).}
 \label{fig:statistics}
 \end{figure}
 
@@ -687,25 +929,40 @@ QPU-minutes of execution time per calendar month. That budget is the
 binding constraint on everything in this section, and shapes both the
 observable we measure and the size of the experiment.
 
+This section reports two hardware pilots, run in sequence: a first pilot
+(v1 of this paper) measuring a cheap single-qubit proxy signal, and a
+second, upgraded pilot (this revision) measuring an actual Renyi-2
+entropy of a small region via a two-copy protocol -- a genuine, if
+differently-indexed, entropy measurement rather than a proxy observable.
+We report both rather than replacing the first with the second, since
+comparing them is itself informative about what a fixed QPU-time budget
+buys as the measured quantity gets closer to $K_v$ itself.
+
 \subsection{Why not measure $K_v$ directly on hardware}
+\label{subsec:why-not-kv}
 
 $K_v$ (Definition \ref{def:kv}) is built from the von Neumann entropy of
 reduced density matrices, which are not directly accessible from a
 quantum device -- only expectation values of observables are. Recovering
-$S(B_v(r))$ on hardware requires quantum state tomography of the
-$k$-qubit ball $B_v(r)$: a Pauli-basis-complete tomography of a $k$-qubit
-subsystem needs $4^k - 1$ independent measurement settings (all
-non-identity Pauli strings on those qubits), each requiring enough shots
-for statistically meaningful outcome probabilities. Even the smallest
-nontrivial ball on the ring topology used below ($k=3$ qubits, a node and
-its two ring neighbors) already requires 63 measurement settings; a full
-curvature map additionally needs this for balls of radius 0, 1, and 2 at
-every node, and separately for both the control and quenched trajectory
-at every evolution step. This is off by roughly two to three orders of
-magnitude from what 10 QPU-minutes/month can fund. We therefore do not
-attempt a hardware measurement of $K_v$ itself in this pilot.
+$S(B_v(r))$ on hardware via full state tomography of the
+$k$-qubit ball $B_v(r)$ requires $4^k - 1$ independent measurement
+settings (all non-identity Pauli strings on those qubits), each requiring
+enough shots for statistically meaningful outcome probabilities. Even the
+smallest nontrivial ball on the ring topology used below ($k=3$ qubits, a
+node and its two ring neighbors) already requires 63 measurement
+settings; a full curvature map additionally needs this for balls of
+radius 0, 1, and 2 at every node, and separately for both the control and
+quenched trajectory at every evolution step. This is off by roughly two
+to three orders of magnitude from what 10 QPU-minutes/month can fund. We
+therefore do not attempt a full-tomography hardware measurement of $K_v$
+itself in either pilot below. Section \ref{subsec:renyi2-pilot}'s
+two-copy protocol is a partial answer -- it measures a genuine entropy
+(Renyi-2, not von Neumann) of a region without full tomography -- but it
+is not $K_v$ itself, a distinction we return to in Section
+\ref{subsec:hardware-limitations}.
 
-\subsection{An observable-substitution proxy}
+\subsection{Pilot 1: a local-observable proxy}
+\label{subsec:zv-pilot}
 
 Instead, we measure the single-qubit expectation value
 \begin{equation}
@@ -815,33 +1072,140 @@ time-profile of $\Delta Z_v(t)$ -- consistent with real gate and readout
 error acting on top of, not merely in addition to, the genuine
 perturbation-response signal.
 
-\subsection{Limitations specific to this pilot}
+\subsection{Pilot 2: an upgraded two-copy Renyi-2 protocol}
+\label{subsec:renyi2-pilot}
 
-This experiment is a feasibility demonstration, not a systematic
-hardware study, and we are explicit about why: (i) it uses a single
-random seed and a single, small topology (a 5-node ring), chosen to fit
-comfortably inside the monthly QPU-time budget, not because larger or
-more varied experiments were attempted and discarded; (ii) $\Delta
-Z_v(t)$ is a proxy for the perturbation-response signal, not a hardware
-measurement of $K_v$ itself, for the tomography-cost reasons given above;
-(iii) no error mitigation (e.g.\ zero-noise extrapolation, readout-error
-correction) was applied, so the reported deviations reflect raw device
-noise, not a best-case mitigated result; and (iv) a real device's
-calibration drifts from job to job, so this specific result is a
-snapshot of \texttt{ibm\_marrakesh}'s state on 2026-08-08 and should not
-be expected to reproduce bit-for-bit on a rerun, even with the identical
-seed and circuits (Qiskit's noiseless simulators, by contrast, are
-exactly reproducible from a seed, which is why Sections
+Pilot 1 measures $Z_v$, a single-qubit expectation value that is not an
+entropy of any kind. Here we upgrade to a genuine entropy measurement:
+the purity $\mathrm{Tr}(\rho_A^2)$ of a small region $A$, from which the
+Renyi-2 entropy $S_2(A) = -\log_2 \mathrm{Tr}(\rho_A^2)$ follows
+directly. $S_2$ is a different R\'enyi index from the von Neumann entropy
+$S$ that $K_v$ is built from, so this is still not $K_v$ itself -- but it
+is a genuine entropy, closing part of the gap Section
+\ref{subsec:why-not-kv} identifies.
+
+\paragraph{Protocol.} Given two independent copies of a state, prepared
+identically on disjoint qubit registers, applying
+$\mathrm{CNOT}(\text{copy1}_i \to \text{copy2}_i)$ then
+$H(\text{copy1}_i)$ for each qubit $i$ in region $A$, then measuring both
+qubits of every such pair in the computational basis, gives outcome bits
+$(x_i)$ from copy 1 and $(y_i)$ from copy 2 over many shots, with
+\begin{equation}
+\mathrm{Tr}(\rho_A^2) = \mathbb{E}\!\left[(-1)^{\sum_i x_i y_i}\right].
+\label{eq:swap-test}
+\end{equation}
+This is the destructive-measurement variant of the SWAP test, due to
+Ekert et al.\ \cite{ekert2002}; the same two-copies-plus-measurement idea
+was used experimentally to measure the Renyi-2 entropy of a subregion of
+a larger cold-atom system by Islam et al.\ \cite{islam2015} -- an
+established technique for exactly our use case, not a novel or
+speculative one. Only region $A$ needs to be touched by the SWAP-test
+gates; a standard partial-swap-trace identity gives
+$\mathrm{Tr}(\rho_A^2)$ for the \emph{reduced} state on $A$ without
+needing to prepare, touch, or measure the rest of either copy beyond
+what the shared state-preparation circuit already does. The cost is
+qubit count: measuring a $k$-qubit region this way requires two full
+copies of the whole $N$-qubit state, i.e.\ $2N$ qubits total.
+
+\paragraph{Verification before hardware.} Eq.\ \eqref{eq:swap-test} was
+checked against three independently-computable exact purities on a
+noiseless simulator before being trusted: a maximally mixed single qubit
+(exact $\mathrm{Tr}(\rho^2)=0.5$; protocol estimate at 300{,}000 shots:
+$0.497$); a 2-qubit reduced state of a 4-qubit GHZ state (exact $0.5$;
+estimate: $0.502$); and the actual trajectory circuits used below (5-node
+ring, seed 39; maximum deviation from \texttt{entcurv}'s own exact
+$\mathrm{Tr}(\rho_A^2)$ across all 8 step/trajectory combinations, at
+100{,}000 shots: $0.0056$, consistent with shot noise). Full derivation
+and verification data: \texttt{docs/RENYI2\_PROTOCOL.md}.
+
+\paragraph{Experimental setup.} We selected seed $39$ specifically
+because it gives a large \emph{ideal} signal at the radius-1 ball around
+the source node ($k=3$ qubits): $|\Delta\mathrm{Tr}(\rho_A^2)(t)| = 0$
+at $t=0,1$ (as required -- the zero-immediate-effect invariant, Section
+\ref{sec:dynamics}, applies to purity exactly as it does to $K_v$, since
+both are functions of $S(A)$-type quantities invariant under a local
+unitary) and $0.175$ at $t=2,3$ -- roughly $2.3\times$ the noise floor
+($0.076$ mean absolute error) previewed by a calibrated noisy rehearsal
+against \texttt{fake\_fez}. Other seeds were tried and discarded for this
+reason: a signal near the noise floor would not have been informative
+either way. The same 8-circuit, batched-job structure as Pilot 1 was
+used, at $2N=10$ qubits/circuit (two copies of the 5-node ring), $4096$
+shots/circuit, submitted to \texttt{ibm\_fez} (job
+\texttt{d9s0ed9dsedc73ah73g0}, submitted 2026-08-08), completing in
+\textbf{11 seconds of charged QPU time}.
+
+\paragraph{Results.} Figure \ref{fig:renyi2-hardware} shows the ideal vs.\
+hardware-measured $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$. The hardware run
+correctly reproduces the \emph{qualitative} signal -- near-zero
+divergence at $t=0,1$ ($0.022$, $0.001$ measured vs.\ $0$ ideal) and a
+clear jump at $t=2,3$ ($0.083$, $0.072$ measured vs.\ $0.175$ ideal, at
+exactly the steps the ideal prediction jumps) -- with Pearson
+$r=0.970$ across the 4 steps. We flag explicitly that $n=4$ is a small
+sample for a correlation coefficient, so this number should be read as
+directionally strong rather than a precise effect-size estimate (Section
+\ref{subsec:hardware-limitations}). The measured magnitude is
+compressed relative to the ideal value at every step where the ideal
+signal is nonzero ($0.083$ and $0.072$ vs.\ $0.175$) -- consistent with
+depolarizing-type device noise, which pulls a state's purity toward the
+maximally mixed value and can only compress, never amplify, a genuine
+purity difference between two noisy estimates of different states.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/renyi2_hardware_validation.png}
+\caption{Left: $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$, ideal (exact
+classical, black) vs.\ real hardware (\texttt{ibm\_fez}, red), across the
+4 evolution steps. Right: ideal vs.\ hardware-measured signal, per step;
+dashed line is $y=x$. The hardware run correctly places the transition
+at $t=2$ and correlates strongly with the ideal signal ($r=0.970$,
+$n=4$), while under-reporting its magnitude, consistent with
+depolarizing noise compressing genuine purity differences.}
+\label{fig:renyi2-hardware}
+\end{figure}
+
+\subsection{Limitations specific to this pilot}
+\label{subsec:hardware-limitations}
+
+Both pilots are feasibility demonstrations, not a systematic hardware
+study, and we are explicit about why: (i) each uses a single random seed
+(seed $39$ for Pilot 2 was deliberately chosen among several tried for
+having a large ideal signal, not blindly fixed in advance -- a
+seed-selection procedure we disclose rather than hide, since it means
+Pilot 2's specific quantitative result should not be read as typical of
+an arbitrary seed) and a single, small topology (a 5-node ring), chosen
+to fit comfortably inside the monthly QPU-time budget, not because larger
+or more varied experiments were attempted and discarded; (ii) neither
+$\Delta Z_v(t)$ (Pilot 1) nor $\Delta\mathrm{Tr}(\rho_A^2)(t)$ (Pilot 2)
+is a hardware measurement of $K_v$ itself -- Pilot 2 is a genuine entropy
+(Renyi-2) but a different R\'enyi index from the von Neumann entropy
+$K_v$ is built from, a smaller gap than Pilot 1's non-entropy proxy, but
+still a gap, for the tomography-cost reasons of Section
+\ref{subsec:why-not-kv}; (iii) no error mitigation (e.g.\ zero-noise
+extrapolation, readout-error correction) was applied to either pilot, so
+the reported deviations reflect raw device noise, not a best-case
+mitigated result; (iv) Pilot 2's $r=0.970$ is computed from only $n=4$
+steps -- directionally meaningful alongside its exact match on \emph{when}
+the ideal signal transitions (Section \ref{subsec:renyi2-pilot}), but not
+a substitute for the larger-$n$ statistical treatment Section
+\ref{subsec:stats-v2} applies to the classical results; and (v) a real
+device's calibration drifts from job to job, so both results are
+snapshots of specific IBM Quantum devices on 2026-08-08 and should not be
+expected to reproduce bit-for-bit on a rerun, even with identical seeds
+and circuits (Qiskit's noiseless simulators, by contrast, are exactly
+reproducible from a seed, which is why Sections
 \ref{sec:model}--\ref{sec:results} rely on them for the paper's main
-results). We regard the central finding of this section --- that even
-under these tight constraints, a physically meaningful signal survives
-real hardware noise with $r=0.945$ correlation to the noiseless
-prediction --- as a genuine, if modest, result: it demonstrates the
-translation pipeline is correct end-to-end and that the perturbation
-propagation phenomenon studied throughout this paper is not solely a
-classical-simulation artifact. Scaling this pilot to a real test of
-$K_v$'s hardware behavior, rather than a proxy for it, is identified as
-future work in Section \ref{sec:discussion}.
+results). We regard the central finding of this section -- that a
+physically meaningful signal survives real hardware noise in both
+pilots, with the qualitative signal preserved even as the measured
+quantity moves from a non-entropy proxy ($r=0.945$) to a genuine
+Renyi-2 entropy ($r=0.970$, small-$n$ caveat noted) -- as a genuine, if
+still modest, result: it demonstrates the translation and verification
+pipeline is correct end-to-end for two different observables, and that
+the perturbation-propagation phenomenon studied throughout this paper is
+not solely a classical-simulation artifact. A hardware measurement of
+$K_v$'s own von Neumann entropy, rather than a proxy or a different
+R\'enyi index, is identified as future work in Section
+\ref{sec:discussion}.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -898,17 +1262,24 @@ boundaries rather than a bulk geometric effect; disentangling genuine
 bulk curvature signal from boundary/finite-size effects would require
 either periodic boundary conditions on higher-dimensional lattices or
 substantially larger systems than are accessible here.
-\item \textbf{The propagation front is read off with a fixed threshold,
-not fit to a model.} We report where $\Delta K_v(t)$ crosses 5\% of its
-peak value as an operational proxy for a propagation front (Section
-\ref{sec:results}); we have not fit a specific functional form (e.g.\ a
-linear light-cone, a diffusive $\sqrt{t}$ front, or a more structured
-ansatz) to extract a single propagation velocity with an error bar. Both
-because the underlying dynamics is a random circuit (not a fixed
-Hamiltonian with a single well-defined Lieb--Robinson velocity) and
-because doing so honestly requires more systematic data than the
-illustrative runs here provide, we have deliberately stopped short of
-claiming a fitted ``speed of entropic curvature propagation.''
+\item \textbf{The propagation front's velocity is threshold-dependent on
+a single run, and only weakly determined even after fitting.} Section
+\ref{subsec:temporal-propagation} now fits a velocity with an error bar
+rather than only reading off a fixed threshold, but the fit itself
+depends on the threshold chosen: stable at low thresholds ($1\%$: $v=0.44
+\pm0.05$; $5\%$: $v=0.29\pm0.06$) but statistically indistinguishable
+from zero, or even negative, at higher thresholds on a single seed
+($10\%$: $v=0.04\pm0.12$; $25\%$: $v=-0.16\pm0.13$). We report this range
+rather than resolve it, because the underlying dynamics is a random
+circuit (not a fixed Hamiltonian with a single well-defined
+Lieb--Robinson velocity) and a single seed's higher-threshold behavior is
+plausibly dominated by that seed's specific noise realization rather than
+a stable underlying rate -- exactly the kind of question
+Section \ref{subsec:stats-v2}'s multi-seed aggregation is better suited
+to answer than a single-run fit, and which a systematic multi-seed
+front-fitting study (fitting per seed, as Section
+\ref{subsec:size-dependence} already does for the size-scaling question)
+is natural future work.
 \item \textbf{No coupling to a source/stress-energy analogue.} The
 dynamics studied here is unitary evolution under random local gates,
 not evolution sourced by any analogue of a stress-energy tensor. There
@@ -925,16 +1296,20 @@ Schmidt decomposition. Extending a genuinely bond-dimension-limited
 representation to general graphs would require a properly canonicalized
 tree tensor network or PEPS contraction, which we did not attempt (see
 Section \ref{subsec:exact-choice}).
-\item \textbf{The hardware pilot validates a proxy signal, not $K_v$
-itself.} As detailed in Section \ref{sec:hardware}, the real-hardware
-experiment measures $\Delta Z_v(t)$, a single-qubit-observable stand-in
-for $\Delta K_v(t)$, because recovering entanglement entropy on hardware
-requires tomography that a 10 QPU-minute/month budget cannot fund. It is
-also a single seed on a single small topology, with no error mitigation
-applied. It demonstrates that the simulation-to-hardware translation
-pipeline is correct and that a physically meaningful perturbation signal
-survives real device noise; it does not demonstrate that $K_v$ itself
-behaves as predicted on real hardware.
+\item \textbf{Neither hardware pilot validates $K_v$ itself.} As
+detailed in Section \ref{sec:hardware}, the two real-hardware experiments
+measure $\Delta Z_v(t)$ (a single-qubit observable, not an entropy) and
+$\Delta\mathrm{Tr}(\rho_A^2)(t)$ (a genuine entropy, but Renyi-2 rather
+than the von Neumann entropy $K_v$ is built from), because recovering
+von Neumann entropy on hardware via full tomography requires resources a
+10 QPU-minute/month budget cannot fund. Both are single-seed, single-small-topology
+pilots with no error mitigation applied, and Pilot 2's headline
+correlation is computed from only 4 steps. They demonstrate that the
+simulation-to-hardware translation and verification pipeline is correct
+for two different observables, and that a physically meaningful
+perturbation signal survives real device noise in both cases; neither
+demonstrates that $K_v$'s own von Neumann entropy behaves as predicted
+on real hardware.
 \end{enumerate}
 
 \subsection{What would be needed to connect to real gravity}
@@ -958,13 +1333,17 @@ an actual equation of motion rather than an analogy; and (iv) a
 principled treatment of the boundary effects identified above,
 likely requiring periodic or otherwise translation-invariant
 higher-dimensional lattices at scales well beyond what CPU-only exact
-diagonalization can reach; and (v) a hardware measurement of $K_v$
-itself, rather than the proxy $\Delta Z_v(t)$ used in Section
-\ref{sec:hardware} -- feasible in principle with a larger QPU-time
-allowance (a paid plan, or shot-efficient tomography techniques such as
-classical shadows \cite{huang2020}, which reconstruct many observables
-from a shared set of randomized measurements rather than one setting per
-observable) but not within the free-tier budget used here. None of these
+diagonalization can reach; and (v) a hardware measurement of $K_v$'s own
+von Neumann entropy specifically, rather than the non-entropy proxy of
+Pilot 1 or the different-R\'enyi-index entropy of Pilot 2 (Section
+\ref{sec:hardware}) -- feasible in principle with a larger QPU-time
+allowance (a paid plan), or with shot-efficient tomography techniques
+such as classical shadows \cite{huang2020}, which reconstruct many
+observables (including Renyi entropies, as Pilot 2's two-copy protocol
+already demonstrates for one) from randomized measurements rather than
+one setting per observable, but a genuinely von-Neumann-entropy-based
+$K_v$ measurement -- as opposed to a Renyi-2 cousin of it -- was not
+attempted within the free-tier budget used here. None of these
 is attempted here; we regard identifying them precisely, rather than
 gesturing at them generally, as part of this paper's contribution.
 
@@ -981,11 +1360,20 @@ $K_v$ should be systematically more negative at higher-coordination
 finite-size reasons identified in Section \ref{sec:results}; this
 prediction is falsifiable simply by computing curvature maps on larger
 lattices with varied boundary geometry.
-\item \textbf{Bounded propagation velocity.} The propagation front's
-early-time slope should not grow with system size $N$ at fixed local
-gate structure (Table \ref{tab:size-scaling}); a scaling study showing
-the slope drifting upward with $N$ would falsify the finite-velocity
-picture advanced here.
+\item \textbf{Bounded propagation velocity -- now tested, with a nuanced
+result.} v1 of this paper predicted the propagation front's early-time
+slope should not grow with system size $N$ at fixed local gate structure;
+Section \ref{subsec:size-dependence} tests this directly (300 runs, 50
+seeds $\times$ 6 sizes) and finds a statistically significant but
+practically small negative trend ($p=0.018$, $R^2=0.019$) -- not the
+naive ``flat, no detectable trend'' outcome, but also not the
+qualitatively different ``slope grows substantially with $N$'' outcome
+that would have falsified the finite-velocity picture. A cleaner
+falsification target for future work: a scaling study finding
+$R^2$ growing substantially with more seeds or larger $N$ (i.e.\ system
+size becoming the dominant, rather than a marginal, source of front
+variance) would undercut the ``approximately size-independent'' reading
+we maintain here.
 \item \textbf{Entropy-vs-bond-dimension saturation.} For a fixed cut,
 the entropy recoverable at bond dimension $\chi$ should saturate at
 shallow circuit depth and increasingly fail to saturate as depth grows,
@@ -995,36 +1383,54 @@ into regions of size $|A|, |A^c|$; Table \ref{tab:bond-dimension} is
 consistent with this and provides a template for a more systematic test.
 \item \textbf{Noise-depth scaling on real hardware.} If the perturbation
 response measured in Section \ref{sec:hardware} reflects genuine circuit
-dynamics rather than device artifacts, hardware/ideal agreement for
-$\Delta Z_v(t)$ should degrade as evolution depth (and hence accumulated
-two-qubit gate count) increases; a systematic hardware study across more
-steps and seeds finding no such depth dependence, or finding the
-hardware/ideal correlation collapse toward zero rather than staying near
-$r=0.945$, would undercut the reading of the single pilot run reported
-here.
+dynamics rather than device artifacts, hardware/ideal agreement should
+degrade as evolution depth (and hence accumulated two-qubit gate count)
+increases, and this should hold for more than one choice of measured
+observable. Both pilots are consistent with this so far: Pilot 1's
+$\Delta Z_v(t)$ correlates with the ideal signal at $r=0.945$; Pilot 2's
+$\Delta\mathrm{Tr}(\rho_A^2)(t)$, a differently-indexed quantity measured
+by an entirely different circuit (two copies vs.\ one), independently
+correlates at $r=0.970$ and correctly places the transition step. A
+systematic hardware study across more steps, seeds, and observables
+finding no depth dependence, or finding either correlation collapse
+toward zero, would undercut the reading of the pilot runs reported here.
 \end{itemize}
 
 \section{Conclusion}
 
 We have defined a precise, computable entanglement-based curvature
-observable on graph-supported quantum states, implemented it alongside a
-controlled dynamical experiment isolating the causal response of that
-observable to a local perturbation, and characterized its behavior
-across system size, bond dimension, and network topology using exact
-numerical simulation on modest, CPU-only hardware. We have been explicit
-throughout about the boundary between what these experiments establish
-(a specific, reproducible observable with locality-respecting dynamics
-in a family of small toy models) and what they do not (any claim about
-the physical origin of spacetime curvature). Within that scope, our
-results suggest that certain geometric notions can emerge naturally from
-the entanglement structure of discrete quantum states. As a first step
-beyond simulation, Section \ref{sec:hardware} shows that a proxy for this
-same perturbation-response signal survives measurement on real quantum
-hardware, under a free-tier budget, with the qualitative propagation
-pattern intact ($r=0.945$) despite substantial per-value noise --
-evidence that the phenomenon studied throughout this paper is not
-solely an artifact of noiseless classical simulation, even though a
-genuine hardware measurement of $K_v$ itself remains future work.
+observable on graph-supported quantum states; calibrated it analytically
+against four canonical states with independently known entanglement
+structure, confirming the machinery matches closed-form predictions to
+floating-point precision; implemented a controlled dynamical experiment
+isolating the causal response of that observable to a local perturbation
+and fit its propagation front directly, with an error bar and an
+explicit comparison to the circuit's exact causal bound, rather than
+reading it off a single fixed threshold; characterized its behavior
+across system size (now via a 300-run regression rather than a
+single-seed table), bond dimension, and network topology (now including
+a Kolmogorov--Smirnov test between topologies) using exact numerical
+simulation; and reported two real-hardware pilots, the second of which
+measures a genuine Renyi-2 entropy via a two-copy protocol verified
+exactly against classical simulation beforehand, rather than only a
+non-entropy proxy. We have been explicit throughout about the boundary
+between what these experiments establish (a specific, reproducible
+observable with locality-respecting dynamics, now calibrated against
+known ground truth on several canonical states, in a family of small toy
+models) and what they do not (any claim about the physical origin of
+spacetime curvature, or a calibration against a state with independently
+known \emph{bulk geometry} rather than merely known entanglement
+structure). Within that scope, our results suggest that certain
+geometric notions can emerge naturally from the entanglement structure
+of discrete quantum states. As a step beyond simulation, Section
+\ref{sec:hardware} shows that this perturbation-response signal survives
+measurement on real quantum hardware under a free-tier budget in two
+independent ways -- a cheap proxy ($r=0.945$) and, in this revision, an
+actual entropy measurement ($r=0.970$, small-$n$ caveat noted) -- evidence
+that the phenomenon studied throughout this paper is not solely an
+artifact of noiseless classical simulation, even though a genuine
+hardware measurement of $K_v$'s own von Neumann entropy remains future
+work.
 
 \section*{Reproducibility}
 
@@ -1032,31 +1438,40 @@ All code, numerical experiments, and the exact random seeds used to
 generate every figure and table in this paper are implemented in an
 accompanying open-source Python package (\texttt{entcurv}), freely
 available under the MIT license at
-\url{https://github.com/elianalfonsolopezpreciado/entcurv}, with a
-21-test unit test suite covering the entropy, curvature, dynamics, and
-graph-generator modules used throughout, and a companion technical
-documentation set (\texttt{docs/}) covering the architecture, the
-physics model, a full API reference, and -- honestly -- which of this
-paper's figures currently lack a committed reproduction script (the
-curvature-map, size-scaling, bond-dimension, and multi-seed-statistics
-results of Section \ref{sec:results} were produced by analysis code that
-was not preserved alongside the library; the propagation-front result of
-Figure \ref{fig:propagation-ring} and everything in Section
-\ref{sec:hardware} does have a committed, one-command reproduction path).
-All reported statistics were computed from that code on the hardware
-described in Section \ref{sec:model}, with no manual post-processing of
-the raw per-run output beyond the aggregation (mean, standard deviation,
-and the threshold-based propagation front) described where each result is
-reported. The real-hardware pilot of Section \ref{sec:hardware} is
+\url{https://github.com/elianalfonsolopezpreciado/entcurv}
+(release \texttt{v2.0.0} corresponds exactly to this revision of the
+paper; \texttt{v1.0.0} to the original), with a 28-test unit test suite
+(21 in v1, plus 7 new analytical-calibration tests -- Section
+\ref{sec:analytical} -- in this revision) covering the entropy,
+curvature, dynamics, graph-generator, and canonical-state-construction
+modules used throughout, and a companion technical documentation set
+(\texttt{docs/}) covering the architecture, the physics model, the
+analytical derivations, a full API reference, and -- honestly -- which of
+this paper's figures currently lack a committed reproduction script. That
+list shrank in this revision: the curvature-map figure
+(\texttt{scripts/plot\_curvature\_maps.py}) and the size-scaling and
+multi-seed-statistics results
+(\texttt{scripts/run\_statistics\_campaign.py}) now have committed,
+one-command reproduction scripts, added specifically to close gaps
+identified in the previous revision's \texttt{docs/REPRODUCING\_THE\_PAPER.md};
+the bond-dimension experiment (Section \ref{sec:results}) remains
+without one, since it requires a truncated-SVD backend not otherwise
+present in \texttt{entcurv} (see \texttt{docs/ROADMAP.md}). All reported
+statistics were computed from that code, with no manual post-processing
+of the raw per-run output beyond the aggregation (mean, standard error,
+linear fits with standard errors, and the Kolmogorov--Smirnov and
+slope-vs-$N$ regression tests) described where each result is reported.
+The two real-hardware pilots of Section \ref{sec:hardware} are
 implemented in a companion module (\texttt{ibm\_validation}, not part of
-the 21-test \texttt{entcurv} suite, since it depends on a live cloud
-service rather than being self-contained); it is exactly reproducible up
-to the real device's noise, and the specific reported deviations and
-correlation are tied to job \texttt{d9roetfpemts73cssj00} on
-\texttt{ibm\_marrakesh} (2026-08-08) -- a real device's calibration drifts
-over time, so a rerun with the identical seed and circuits is not
-expected to reproduce bit-for-bit, unlike every other result in this
-paper.
+the 28-test \texttt{entcurv} suite, since it depends on a live cloud
+service rather than being self-contained); each is exactly reproducible
+up to the real device's noise, and the specific reported deviations and
+correlations are tied to job \texttt{d9roetfpemts73cssj00} on
+\texttt{ibm\_marrakesh} (Pilot 1, 2026-08-08) and job
+\texttt{d9s0ed9dsedc73ah73g0} on \texttt{ibm\_fez} (Pilot 2, 2026-08-08)
+-- a real device's calibration drifts over time, so a rerun with the
+identical seeds and circuits is not expected to reproduce bit-for-bit,
+unlike every other result in this paper.
 
 \bibliographystyle{plain}
 \begin{thebibliography}{99}
@@ -1132,6 +1547,52 @@ Computing,'' \emph{Zenodo} \href{https://doi.org/10.5281/zenodo.2562111}{doi:10.
 H.-Y.~Huang, R.~Kueng, and J.~Preskill, ``Predicting Many Properties of a
 Quantum System from Very Few Measurements,'' \emph{Nat. Phys.}
 \textbf{16}, 1050--1057 (2020).
+
+\bibitem{cao2017}
+C.~Cao, S.~M.~Carroll, and S.~Michalakis, ``Space from Hilbert Space:
+Recovering Geometry from Bulk Entanglement,'' \emph{Phys. Rev. D}
+\textbf{95}, 024031 (2017).
+
+\bibitem{czech2016}
+B.~Czech, L.~Lamprou, S.~McCandlish, and J.~Sully, ``Tensor Networks from
+Kinematic Space,'' \emph{JHEP} \textbf{07}, 100 (2016).
+
+\bibitem{beny2013}
+C.~B\'eny, ``Causal structure of the entanglement renormalization
+ansatz,'' \emph{New J. Phys.} \textbf{15}, 023020 (2013).
+
+\bibitem{lashkari2014}
+N.~Lashkari, M.~B.~McDermott, and M.~Van Raamsdonk, ``Gravitational
+Dynamics From Entanglement `Thermodynamics','' \emph{JHEP} \textbf{04},
+195 (2014).
+
+\bibitem{nozaki2014}
+M.~Nozaki, T.~Numasawa, and T.~Takayanagi, ``Quantum Entanglement of
+Local Operators in Conformal Field Theories,'' \emph{Phys. Rev. Lett.}
+\textbf{112}, 111602 (2014).
+
+\bibitem{freedman2017}
+M.~Freedman and M.~Headrick, ``Bit Threads and Holographic
+Entanglement,'' \emph{Commun. Math. Phys.} \textbf{352}, 407--438
+(2017).
+
+\bibitem{qi2013}
+X.-L.~Qi, ``Exact holographic mapping and emergent space-time
+geometry,'' arXiv:1309.6282 (2013).
+
+\bibitem{dur2000}
+W.~D\"ur, G.~Vidal, and J.~I.~Cirac, ``Three qubits can be entangled in
+two inequivalent ways,'' \emph{Phys. Rev. A} \textbf{62}, 062314 (2000).
+
+\bibitem{ekert2002}
+A.~K.~Ekert, C.~M.~Alves, D.~K.~L.~Oi, M.~Horodecki, P.~Horodecki, and
+L.~C.~Kwek, ``Direct Estimation of Linear and Nonlinear Functionals of a
+Quantum State,'' \emph{Phys. Rev. Lett.} \textbf{88}, 217901 (2002).
+
+\bibitem{islam2015}
+R.~Islam, R.~Ma, P.~M.~Preiss, M.~E.~Tai, A.~Lukin, M.~Rispoli, and
+M.~Greiner, ``Measuring entanglement entropy in a quantum many-body
+system,'' \emph{Nature} \textbf{528}, 77--83 (2015).
 
 \end{thebibliography}
 

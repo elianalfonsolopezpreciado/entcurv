@@ -1,16 +1,16 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "entcurv: Entanglement-Induced Curvature in Tensor Network Toy Models"
+title: "entcurv: An Entropic Curvature Observable on Graph-Supported Quantum States"
 authors:
   - family-names: "López Preciado"
     given-names: "Elian Alfonso"
-version: 0.1.0
+version: 2.0.0
 date-released: 2026-08-08
 license: MIT
 repository-code: "https://github.com/elianalfonsolopezpreciado/entcurv"
 preferred-citation:
   type: article
-  title: "Entanglement-Induced Curvature in Tensor Network Toy Models: A Computational Study of an Entropic Curvature Observable and Its Causal Propagation"
+  title: "An Entropic Curvature Observable on Graph-Supported Quantum States: Definition, Analytical Calibration, and Causal Propagation"
   authors:
     - family-names: "López Preciado"
       given-names: "Elian Alfonso"

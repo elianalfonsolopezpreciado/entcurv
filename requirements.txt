@@ -3,6 +3,7 @@ networkx>=3.0
 matplotlib>=3.7
 pandas>=2.0
 pytest>=7.0
+scipy>=1.10
 
 # optional: only needed for ibm_validation/ (hybrid real-hardware validation)
 qiskit>=2.0

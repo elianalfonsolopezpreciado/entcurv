@@ -7,14 +7,11 @@ picking this up.
 
 ## Near-term, small effort
 
-1. **Commit the missing figure-reproduction scripts.** Four of the
-   paper's results (curvature maps, size-dependence sweep, bond-dimension
-   truncation, multi-seed statistics) don't have a committed script that
-   reproduces them — see [REPRODUCING_THE_PAPER.md](REPRODUCING_THE_PAPER.md)
-   for exactly which ones and what each would need. This is the highest
-   value-per-effort item: the underlying `entcurv` primitives already
-   exist and are tested, it's "just" the sweep/aggregation/plotting code
-   that's missing.
+1. ~~Commit the missing figure-reproduction scripts.~~ **Done in v2** for
+   three of the original four (curvature maps: `scripts/plot_curvature_maps.py`;
+   size-scaling and multi-seed statistics: `scripts/run_statistics_campaign.py`).
+   Bond-dimension truncation remains open — see item 2 below and
+   [REPRODUCING_THE_PAPER.md](REPRODUCING_THE_PAPER.md).
 2. **A `chi`-truncated (bond-dimension-limited) entropy backend** for 1D
    chains, matching the paper's Section 5 bond-dimension experiment —
    truncated-SVD of a Schmidt decomposition at a fixed cut, slotting in
@@ -46,13 +43,18 @@ picking this up.
    physics or the exactness guarantee, unlike item 4. Not attempted here:
    this repository was developed on CPU-only hardware with no GPU
    available to write or benchmark such a backend against.
-6. **Shot-efficient hardware tomography.** Extend
-   `ibm_validation/` toward an actual (if small) hardware measurement of
-   `K_v` itself, rather than the `delta_Z_v` proxy — most plausibly via
-   classical shadows (Huang, Kueng, Preskill 2020), which reconstruct many
-   observables from a shared pool of randomized measurements instead of
-   one measurement setting per observable, or via a larger (paid) IBM
-   Quantum plan. See
+6. **Shot-efficient hardware tomography toward `K_v` itself.** **Partially
+   done in v2**: `ibm_validation/renyi2.py` measures a genuine entropy
+   (Renyi-2, via a two-copy destructive-SWAP-test protocol) on real
+   hardware, closing part of the gap the `delta_Z_v` proxy left open —
+   see [RENYI2_PROTOCOL.md](RENYI2_PROTOCOL.md). What remains: `K_v` is
+   built from *von Neumann* entropy specifically, a different Renyi index
+   from what the two-copy protocol measures. Closing that last gap most
+   plausibly needs either classical shadows (Huang, Kueng, Preskill 2020),
+   which reconstruct many observables from a shared pool of randomized
+   measurements instead of one setting per observable, or a larger (paid)
+   IBM Quantum plan affording enough shots for a shadow-based von Neumann
+   entropy estimator. See
    [IBM_QUANTUM_VALIDATION.md](IBM_QUANTUM_VALIDATION.md) §6.
 
 ## Larger, more speculative
