@@ -95,22 +95,38 @@ def main() -> None:
           f"mean={np.mean(kv_all_nodes):.6f} std={np.std(kv_all_nodes):.2e} "
           f"(std should be ~machine-precision: translation invariance)")
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+    # power-law fit of the finite-size discrepancy: discrepancy ~ N^beta
+    discrepancy = cc_df["fitted_c_over_3"] - cc_df["expected_c_over_3"]
+    beta, log_a = np.polyfit(np.log(cc_df["N"]), np.log(discrepancy), 1)
+    print(f"\nfinite-size discrepancy power-law fit: discrepancy ~ N^{beta:.3f} "
+          f"(consistent with a 1/N correction if beta ~ -1)")
+
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
     ax = axes[0]
     ax.plot(cc_df["N"], cc_df["fitted_c_over_3"], "o-", color="crimson", label="fitted from entcurv")
     ax.axhline(1 / 6, color="black", linestyle="--", label="exact CFT value (c/3, c=1/2)")
     ax.set_xlabel("chain length $N$")
     ax.set_ylabel(r"fitted slope of $S(\ell)$ vs. $\log_2[(N/\pi)\sin(\pi\ell/N)]$")
-    ax.set_title("Fitted central charge converges to the exact CFT value")
+    ax.set_title("Fitted central charge converges\nto the exact CFT value, from above")
     ax.legend(fontsize=8)
 
-    ax2 = axes[1]
+    ax_res = axes[1]
+    ax_res.loglog(cc_df["N"], discrepancy, "o", color="crimson", label="measured discrepancy")
+    fit_N = np.array([cc_df["N"].min(), cc_df["N"].max()])
+    ax_res.loglog(fit_N, np.exp(log_a) * fit_N**beta, "--", color="black",
+                  label=fr"power-law fit: $N^{{{beta:.2f}}}$")
+    ax_res.set_xlabel("chain length $N$ (log scale)")
+    ax_res.set_ylabel("discrepancy from exact $c/3$ (log scale)")
+    ax_res.set_title("Finite-size correction shrinks\nas a power law close to $1/N$")
+    ax_res.legend(fontsize=8)
+
+    ax2 = axes[2]
     ax2.plot(kv_df["r"], kv_df["K_v_exact"], "o-", color="crimson", label="$K_v$ (entcurv, exact)")
     ax2.plot(kv_df["r"], kv_df["K_v_cft"], "s--", color="black", label="$K_v$ (Calabrese-Cardy formula)")
     ax2.set_xlabel("radius $r$")
     ax2.set_ylabel("$K_v(r)$ (bits)")
-    ax2.set_title(f"$K_v$ on the critical chain vs. the CFT prediction ($N={18}$)")
+    ax2.set_title(f"$K_v$ on the critical chain vs.\nthe CFT prediction ($N={18}$)")
     ax2.legend(fontsize=8)
 
     fig.tight_layout()

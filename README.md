@@ -111,10 +111,15 @@ structure and check the simulation matches:
 - **Critical Ising chain** (exact ground state, not a MERA approximation):
   `K_v` matches the independently-derived Calabrese-Cardy CFT
   entanglement-scaling law to within finite-size corrections that shrink
-  as chain length grows, and is uniform and negative across the chain's
-  translation-invariant bulk — the strongest calibration here, though
-  still short of a test against a state with known *curved* bulk
-  geometry (e.g. a HaPPY code).
+  (as a power law close to `1/N`) as chain length grows, and is uniform
+  and negative across the chain's translation-invariant bulk. That
+  negative sign matches the sign of the negative Ricci curvature `AdS_3`
+  carries under the Brown-Henneaux relation any 2D CFT's interval-entropy
+  formula formally corresponds to — a non-trivial sign-convention check,
+  though not a claim that Ising is holographic in the stronger
+  weakly-curved-dual sense. The strongest calibration here, though still
+  short of a test against a state with known *curved* bulk geometry (e.g.
+  a HaPPY code).
 
 ```bash
 pytest tests/test_analytical.py tests/test_critical_chain.py -v

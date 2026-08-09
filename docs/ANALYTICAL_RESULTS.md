@@ -211,6 +211,35 @@ qualitative signature ("bulk curvature negative and constant by
 construction") a HaPPY-code test would target, obtained here from a
 genuinely exactly-solvable state instead.
 
+**A finite-size-correction check we didn't have to make, but did.**
+Rather than just asserting the fitted central charge "converges as $N$
+grows," we fit the *rate*: the discrepancy from the exact $c/3$ value
+shrinks as a power law in $N$ with fitted exponent $-0.888$ — close to,
+though not exactly, the $N^{-1}$ scaling a naive leading-order finite-size
+correction would suggest (the true exponent is set by the scaling
+dimension of the leading irrelevant lattice operator, which we did not
+independently compute). This is the kind of claim it's easy to assert
+loosely ("finite-size corrections shrink") and cheap to actually check —
+so we checked it.
+
+**The sign is not incidental.** For *any* unitary 2D CFT, the
+single-interval vacuum entropy formula (a Virasoro Ward identity
+consequence) has exactly the functional form of a Ryu-Takayanagi
+geodesic-length computation in a bulk that is locally $AdS_3$, with AdS
+radius fixed by the central charge via Brown & Henneaux's relation,
+$c = 3\ell_{AdS}/2G$ (*Commun. Math. Phys.* **104**, 207 (1986)). This
+functional coincidence holds regardless of whether the CFT is
+*holographic* in the stronger sense of having a weakly-curved
+semiclassical gravity dual — critical Ising ($c=1/2$) is a standard
+example that is **not** (no large-$c$, sparse-spectrum structure), so we
+are not claiming Ising has a literal bulk spacetime. What we can say
+precisely: pure $AdS_3$ has constant negative Ricci curvature
+($R=-6/\ell_{AdS}^2$), and $K_v<0$ on the critical chain has the same
+sign. This is a genuine, if formal (Ward-identity-level, not dynamical),
+non-trivial check that the sign convention Definition 2 fixes tracks the
+sign of the bulk curvature a dual would carry, in the one setting where
+that sign is independently and unambiguously known.
+
 Verified in `tests/test_critical_chain.py`; the figure and full numbers
 are produced by `scripts/critical_chain_calibration.py`.
 

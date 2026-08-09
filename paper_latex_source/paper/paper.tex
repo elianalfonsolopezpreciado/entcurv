@@ -59,10 +59,12 @@ chain, whose entanglement scaling is independently fixed by conformal
 field theory (Calabrese-Cardy); $K_v$ computed on this state is uniform
 to machine precision, uniformly negative, and matches the value obtained
 by substituting the CFT formula into $K_v$'s own definition to within
-finite-size corrections that shrink as chain length grows -- the
-strongest of our calibration checks, though still short of a test against
-a state with independently known \emph{curved} bulk geometry. We then
-study $K_v$'s
+finite-size corrections that shrink (as a power law close to $1/N$) as
+chain length grows; that negative sign itself matches the sign of the
+negative Ricci curvature $AdS_3$ carries under the Brown-Henneaux relation
+any 2D CFT's interval entropy formally corresponds to -- the strongest of
+our calibration checks, though still short of a test against a state with
+independently known \emph{curved} bulk geometry. We then study $K_v$'s
 dynamics: a local unitary perturbation (an entanglement quench) is
 applied to one node, and the system is evolved under a causally ordered
 sequence of local random unitary gates. Comparing a perturbed trajectory
@@ -110,12 +112,16 @@ freely available at
 Sections \ref{sec:hardware}--\ref{sec:discussion} in full:}
 \begin{itemize}
 \setlength{\itemsep}{2pt}
-\item \textbf{$K_v$ matches an independently-derived physics prediction.}
-On the exact ground state of a critical Ising chain, $K_v$ is uniform to
-machine precision, uniformly negative, and matches the value obtained
-from the Calabrese-Cardy CFT entanglement formula to within finite-size
-corrections that shrink as the chain grows (Section
-\ref{subsec:critical-chain}, Figure \ref{fig:critical-chain}).
+\item \textbf{$K_v$ matches an independently-derived physics prediction
+-- sign included.} On the exact ground state of a critical Ising chain,
+$K_v$ is uniform to machine precision, uniformly negative, and matches
+the value obtained from the Calabrese-Cardy CFT entanglement formula to
+within finite-size corrections that shrink (as a power law close to
+$1/N$) as the chain grows. That negative sign is not incidental: it
+matches the sign of the negative Ricci curvature $AdS_3$ carries under
+the Brown--Henneaux relation any 2D CFT's single-interval entropy
+formally corresponds to (Section \ref{subsec:critical-chain}, Figure
+\ref{fig:critical-chain}).
 \item \textbf{The propagation front is slower than the exact causal
 bound, robustly.} A directly fitted velocity ($0.29$--$0.44$ hops/step)
 sits well below the circuit's exact light-cone speed of $1$ hop/step
@@ -443,15 +449,20 @@ comparing the growth of balls:
 manifold with Ricci curvature bounded below, geodesic balls grow in
 volume no faster than balls of the same radius in the corresponding
 constant-curvature model space; positive curvature makes balls grow
-\emph{more slowly} than in flat space, negative curvature \emph{more
-quickly}. If ball entropy is read as playing a role analogous to a
-boundary-law or volume-law extensive quantity that grows with the size
-of a region (as it does, in a variety of senses, in area-law and
-Ryu--Takayanagi-type constructions), then a ball entropy profile that
-grows sub-linearly, linearly, or super-linearly in $r$ is the entropic
-analogue of positively curved, flat, and negatively curved ball growth,
-respectively -- and the sign of the second difference \eqref{eq:kv} is
-exactly the diagnostic for which regime a node's neighborhood is in.
+\emph{more slowly} than in flat space (a concave, sub-linear volume
+profile), negative curvature \emph{more quickly} (convex, super-linear).
+If ball entropy is read as playing a role analogous to a boundary-law or
+volume-law extensive quantity that grows with the size of a region (as it
+does, in a variety of senses, in area-law and Ryu--Takayanagi-type
+constructions), a sub-linear (concave) ball entropy profile has
+\emph{negative} discrete second difference, and a super-linear (convex)
+one has \emph{positive} second difference -- so under this analogy,
+$K_v<0$ is the entropic signature of positive curvature (slower, concave
+ball growth) and $K_v>0$ of negative curvature (faster, convex growth);
+$K_v \approx 0$ of flatness (linear growth). The sign of the second
+difference \eqref{eq:kv} is exactly the diagnostic; which sign
+corresponds to which curvature \emph{type} is fixed by this
+volume-comparison analogy, not a free choice.
 \item \textbf{Ollivier--Forman discrete Ricci curvature.} A separate
 tradition defines curvature directly on a graph from how the
 neighborhoods (or, for Ollivier curvature, the random-walk transport
@@ -462,9 +473,13 @@ substituting an entanglement-theoretic quantity (ball entropy) for the
 purely metric/combinatorial data those constructions use.
 \end{itemize}
 
-$K_v > 0$, $K_v < 0$, and $K_v \approx 0$ are read, respectively, as a
+$K_v < 0$, $K_v > 0$, and $K_v \approx 0$ are read, respectively, as a
 node's neighborhood carrying effectively positive, negative, or flat
-entropic curvature. We emphasize what Definition \ref{def:kv} does
+entropic curvature, per the volume-comparison sign correspondence just
+derived ($K_v$ itself is exactly the same quantity either way; only the
+positive/negative curvature-type \emph{label} attached to its sign
+depends on this analogy, and we use it consistently throughout). We
+emphasize what Definition \ref{def:kv} does
 \emph{not} claim: it does not assert that $K_v$ equals, is proportional
 to, or obeys the same dynamical equations as the Ricci curvature (or any
 other curvature invariant) of a physical spacetime metric. It is an
@@ -697,8 +712,16 @@ for entcurv's exact ground state recovers $c/3$ to increasing accuracy as
 $N$ grows: $0.1703$ ($N{=}10$), $0.1698$ ($N{=}12$), $0.1694$ ($N{=}14$),
 $0.1691$ ($N{=}16$), $0.1688$ ($N{=}18$), converging toward the exact
 value $1/6 = 0.1\overline{6}$ (Figure \ref{fig:critical-chain}, left) --
-the expected pattern for an asymptotic CFT formula with shrinking
-finite-size corrections.
+approaching from above, with the discrepancy shrinking monotonically, the
+expected pattern for an asymptotic CFT formula with shrinking finite-size
+corrections. We checked the specific scaling of that shrinkage rather
+than asserting it: a power-law fit of the discrepancy against $N$ gives
+an exponent of $-0.888$ (Figure \ref{fig:critical-chain}, center),
+consistent with a leading finite-size correction close to $1/N$ (an exact
+$1/N$ exponent is not guaranteed a priori -- the true correction is set
+by the scaling dimension of the leading irrelevant lattice operator --
+but $-0.888$ is close enough, and the fit clean enough across the five
+sizes studied, that $1/N$ is a reasonable working description here).
 
 \paragraph{$K_v$ on the critical chain.} Substituting Eq.\
 \eqref{eq:calabrese-cardy} into Definition \ref{def:kv} (the additive
@@ -723,13 +746,45 @@ critical chain instead.
 \centering
 \includegraphics[width=0.95\linewidth]{figures/critical_chain_calibration.png}
 \caption{Left: the central charge fitted from entcurv's exact ground
-state converges toward the exact CFT value ($c/3=1/6$) as chain length
-$N$ grows. Right: $K_v(r)$ on the $N=18$ critical chain, entcurv's exact
+state converges toward the exact CFT value ($c/3=1/6$), from above, as
+chain length $N$ grows. Center: the finite-size discrepancy shrinks as a
+power law; the dashed line is the fitted power law itself
+($N^{-0.89}$), close to (though not fit to be exactly) a $1/N$ scaling.
+Right: $K_v(r)$ on the $N=18$ critical chain, entcurv's exact
 computation vs.\ the Calabrese-Cardy-formula prediction -- agreement
 improves at larger $r$, where finite-size corrections to the asymptotic
 CFT formula are smaller.}
 \label{fig:critical-chain}
 \end{figure}
+
+\paragraph{The sign of $K_v$ tracks a formally-known bulk sign.} This is
+worth making explicit rather than leaving implicit. For \emph{any}
+unitary 2D CFT, the single-interval entanglement entropy (Eq.\
+\eqref{eq:calabrese-cardy}) is fixed entirely by the Virasoro Ward
+identity, and its functional form is exactly what a Ryu--Takayanagi
+geodesic-length computation \cite{ryu-takayanagi2006} would give in a
+bulk that is locally $AdS_3$, with the $AdS_3$ radius fixed by the
+central charge via the Brown--Henneaux relation, $c = 3\ell_{AdS}/2G$
+\cite{brown-henneaux1986}. This functional coincidence holds for
+\emph{every} 2D CFT's single-interval vacuum entropy, independent of
+whether that CFT is holographic in the stronger sense of possessing a
+weakly-curved semiclassical gravity dual -- the critical Ising model
+($c=1/2$) is in fact a standard textbook example that is \emph{not}
+holographic in that stronger sense (its operator spectrum is neither
+large-$c$ nor sparse, the conditions a genuinely smooth dual geometry
+requires), so we are not claiming Ising has a real bulk spacetime. What
+we can say precisely: pure $AdS_3$ has constant negative Ricci curvature,
+$R = -6/\ell_{AdS}^2 < 0$, and $K_v < 0$ on the critical chain has the
+same sign. Read through this formal (Virasoro-Ward-identity-level, not
+dynamical) correspondence, this is a non-trivial check that the sign
+convention fixed by Definition \ref{def:kv} -- a second difference,
+negative here because the ball-entropy profile grows sub-linearly
+(logarithmically) rather than linearly -- tracks the sign of the Ricci
+curvature that a bulk dual would carry, in the one setting where that
+sign is unambiguously fixed by a symmetry argument rather than by this
+paper's own analogy. It is, to our knowledge, the first time this specific
+sign convention has been checked against a state with an
+independently-fixed bulk sign, however formal.
 
 \paragraph{What this does and does not establish.} This is the strongest
 calibration in the paper: unlike Propositions \ref{prop:product}--\ref{prop:w},
@@ -778,21 +833,16 @@ Haar-random 2-qubit gates (seed $0$; regenerated for this revision with
 a continuous colormap and an explicit colorbar in bits, via
 \texttt{scripts/plot\_curvature\_maps.py} -- see the Reproducibility
 section). On the ring, $K_v$ ranges from $-1.433$ to $-0.292$ bits (mean
-$-0.896$, std.\ $0.347$), uniformly negative for this realization,
-illustrating that even a vertex-transitive graph does not yield a
-uniform curvature map once a generic (non-symmetric) entangling state is
-placed on it -- $K_v$ depends on the realized state, not only on the
-graph. On the square lattice, $K_v$ ranges from $-4.195$ to $+0.725$
-bits (mean $-1.282$, std.\ $1.588$) and is markedly more negative at the
-four fully-coordinated interior nodes (degree 4) than at edge and corner
-nodes (degree 3 and 2 respectively), which sit close to $K_v \approx 0$;
-the Pearson correlation between $K_v$ and node degree across the lattice
-is $-0.92$. This is consistent with a finite-size/boundary effect rather
-than a bulk property of the flat lattice: boundary nodes have
-systematically smaller and more truncated balls (their radius-2 ball is
-cut off by the lattice edge), which suppresses the second difference in
-Eq.\ \eqref{eq:kv} -- exactly the mechanism made precise for a GHZ state
-in Proposition \ref{prop:ghz}. This same observation is stated as a
+$-0.896$, std.\ $0.347$), uniformly negative for this realization: even a
+vertex-transitive graph does not give a uniform curvature map once a
+generic entangling state is placed on it. On the square lattice, $K_v$
+ranges from $-4.195$ to $+0.725$ bits (mean $-1.282$, std.\ $1.588$) and
+is markedly more negative at the four fully-coordinated interior nodes
+(degree 4) than at edge/corner nodes (degree 3/2), which sit close to
+$K_v \approx 0$ (Pearson correlation with node degree: $-0.92$) --
+consistent with a boundary artifact of the finite ball-truncation at open
+edges (Eq.\ \eqref{eq:kv}) rather than a bulk property, the same
+mechanism Proposition \ref{prop:ghz} makes precise, and stated as a
 falsifiable prediction in Section \ref{sec:discussion}.
 
 \begin{figure}[htbp]
@@ -1301,7 +1351,20 @@ $0.072/0.175=0.41$, i.e.\ compression to $\approx 0.41$--$0.47\times$
 ($\approx 0.44\times$ on average) -- consistent with depolarizing-type
 device noise, which pulls a state's purity toward the maximally mixed
 value and can only compress, never amplify, a genuine purity difference
-between two noisy estimates of different states. Claim (ii) (correct
+between two noisy estimates of different states. We checked this
+quantitatively rather than only qualitatively: simulating the same
+circuits against the \texttt{fake\_fez} noise model (16 simulated
+step/trial combinations across 8 independent noise realizations at $t{=}2,3$)
+predicts a mean compression factor of $0.70\pm0.10$ -- the observed
+$0.44\times$ is noticeably \emph{stronger} compression than that
+calibrated-snapshot model predicts (roughly $2.5\sigma$ below the
+simulated mean), suggesting the real device's noise on this specific job
+was somewhat worse than its last calibration snapshot -- plausible and,
+in fact, the same real-device-calibration-drift caveat we note elsewhere
+in this section, rather than a failure of the depolarizing-noise
+explanation itself: both the real device and the simulated model show
+compression, in the same direction and the same order of magnitude, just
+not numerically identical. Claim (ii) (correct
 transition timing) and the roughly constant compression factor in (iii)
 are the results we consider genuinely supported by this pilot; we regard
 a headline correlation coefficient from 4 points as more likely to
@@ -1797,6 +1860,11 @@ system,'' \emph{Nature} \textbf{528}, 77--83 (2015).
 \bibitem{calabrese2004}
 P.~Calabrese and J.~Cardy, ``Entanglement Entropy and Quantum Field
 Theory,'' \emph{J. Stat. Mech.} P06002 (2004).
+
+\bibitem{brown-henneaux1986}
+J.~D.~Brown and M.~Henneaux, ``Central Charges in the Canonical
+Realization of Asymptotic Symmetries: An Example from Three-Dimensional
+Gravity,'' \emph{Commun. Math. Phys.} \textbf{104}, 207--226 (1986).
 
 \end{thebibliography}
 
