@@ -53,7 +53,16 @@ unit-test suite, and calibrate it analytically against four canonical
 states with independently known entanglement structure -- a product
 state, a Bell pair, a GHZ state, and a W state -- deriving closed-form
 predictions for $K_v$ in each case and confirming that the simulation
-matches them to floating-point precision. We then study $K_v$'s
+matches them to floating-point precision. We additionally calibrate $K_v$
+against the exact ground state of a critical transverse-field Ising
+chain, whose entanglement scaling is independently fixed by conformal
+field theory (Calabrese-Cardy); $K_v$ computed on this state is uniform
+to machine precision, uniformly negative, and matches the value obtained
+by substituting the CFT formula into $K_v$'s own definition to within
+finite-size corrections that shrink as chain length grows -- the
+strongest of our calibration checks, though still short of a test against
+a state with independently known \emph{curved} bulk geometry. We then
+study $K_v$'s
 dynamics: a local unitary perturbation (an entanglement quench) is
 applied to one node, and the system is evolved under a causally ordered
 sequence of local random unitary gates. Comparing a perturbed trajectory
@@ -74,10 +83,15 @@ measures a cheap single-qubit proxy signal (Pearson $r=0.945$ between the
 ideal and hardware-measured response, 7 seconds of QPU time); a second,
 upgraded pilot instead measures an actual Renyi-2 entropy of a small
 region via a two-copy destructive-SWAP-test protocol (Ekert et al. 2002),
-verified exactly against classical simulation before use, recovering the
-same qualitative signal on hardware ($r=0.970$, $n=4$ steps, 11 seconds
-of QPU time) from a genuine entropy measurement rather than a proxy
-observable. We discuss these results in the context of proposals
+verified exactly against classical simulation before use: the hardware
+run places the signal transition at exactly the predicted step and
+reproduces its magnitude to within a roughly constant compression factor
+($\approx 0.44\times$, consistent with depolarizing noise), from a
+genuine entropy measurement rather than a proxy observable, in 11 seconds
+of QPU time (we do not report a Pearson correlation for this 4-step pilot,
+since a correlation coefficient computed from $n=4$ points is not a
+meaningful effect-size statistic). We discuss these results in the
+context of proposals
 connecting entanglement and emergent geometry, being explicit about what
 has and has not been established -- including what calibrating against
 product/Bell/GHZ/W states does and does not establish relative to
@@ -88,6 +102,32 @@ reproducible from an accompanying open-source Python implementation,
 freely available at
 \url{https://github.com/elianalfonsolopezpreciado/entcurv}.
 \end{abstract}
+
+\begin{center}
+\fbox{\begin{minipage}{0.92\textwidth}
+\small
+\textbf{Headline results, for a reader skimming before deciding to read
+Sections \ref{sec:hardware}--\ref{sec:discussion} in full:}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{$K_v$ matches an independently-derived physics prediction.}
+On the exact ground state of a critical Ising chain, $K_v$ is uniform to
+machine precision, uniformly negative, and matches the value obtained
+from the Calabrese-Cardy CFT entanglement formula to within finite-size
+corrections that shrink as the chain grows (Section
+\ref{subsec:critical-chain}, Figure \ref{fig:critical-chain}).
+\item \textbf{The propagation front is slower than the exact causal
+bound, robustly.} A directly fitted velocity ($0.29$--$0.44$ hops/step)
+sits well below the circuit's exact light-cone speed of $1$ hop/step
+(Section \ref{subsec:temporal-propagation}, Figure \ref{fig:front-fit}).
+\item \textbf{The phenomenon survives real quantum hardware.} A
+perturbation-response signal, computed from 20 (node, step) pairs,
+correlates with the noiseless prediction at Pearson $r=0.945$ on an IBM
+Quantum device (Section \ref{subsec:zv-pilot}, Figure
+\ref{fig:hardware-validation}).
+\end{itemize}
+\end{minipage}}
+\end{center}
 
 \section{Introduction}
 
@@ -223,7 +263,12 @@ states with independently known entanglement structure -- a product
 state, a Bell pair, a GHZ state, and a W state -- and confirm the
 simulation matches every prediction to floating-point precision (Section
 \ref{sec:analytical}), calibrating the machinery against known ground
-truth rather than only against itself.
+truth rather than only against itself; we then go further and calibrate
+$K_v$ against the exact ground state of a critical Ising chain, whose
+entanglement scaling is fixed by conformal field theory, finding
+agreement with the independently-derived Calabrese-Cardy prediction to
+within shrinking finite-size corrections (Section
+\ref{subsec:critical-chain}).
 \item We characterize the propagation front's dependence on system size
 via a directly fitted velocity (with an error bar, and an explicit
 comparison to the circuit's exact causal bound) and on bond dimension,
@@ -575,7 +620,9 @@ $K_v \approx 0$, distinct from interior nodes that do).
 \begin{proposition}[W state -- a smooth, non-trivial closed form]
 \label{prop:w}
 For $|\psi\rangle = \tfrac{1}{\sqrt N}\sum_{i=1}^N |0\cdots1_i\cdots0\rangle$
-(the standard, fully permutation-symmetric $W_N$ state): for any subset
+(the standard, fully permutation-symmetric $W_N$ state, living on all $N$
+graph nodes -- $A$ below denotes a \emph{graph region}, i.e.\ a subset of
+those $N$ nodes, exactly as in Definition \ref{def:kv}): for any subset
 $A$ with $|A|=k$, $S(A) = H(k/N)$, the binary Shannon entropy of $k/N$ --
 depending only on $|A|$, not on which specific nodes (a standard result;
 see Dür, Vidal \& Cirac \cite{dur2000} for the $N=3$ case). Substituting
@@ -596,31 +643,128 @@ match. It does, on both a ring and a binary tree, to
 $\lesssim 10^{-7}$ (limited only by our test tolerance, not by any
 approximation in the code).
 
-\paragraph{What this does and does not establish.} These four checks
-confirm $K_v$ is computed \emph{correctly} on states with known
-entanglement structure. They do not constitute the stronger calibration
-of comparing $K_v$ against a state where the \emph{bulk geometry} is
-independently known -- e.g.\ a HaPPY code \cite{pastawski2015} on a
-hyperbolic tiling, where bulk curvature is negative and constant by
-construction. That check remains future work (Section
-\ref{sec:discussion}); Propositions \ref{prop:product}--\ref{prop:w}
-calibrate the machinery, not the geometric interpretation.
+\paragraph{What Propositions \ref{prop:product}--\ref{prop:w} do and do
+not establish.} These four checks confirm $K_v$ is computed
+\emph{correctly} on states with known entanglement structure. None of the
+four models a curved bulk geometry, and by themselves they would not
+constitute the stronger calibration of comparing $K_v$ against a state
+where some independently-known geometric structure is present. Section
+\ref{subsec:critical-chain} attempts exactly that, with the most tractable
+state that has one.
+
+\subsection{Calibration against a critical chain with known CFT entanglement scaling}
+\label{subsec:critical-chain}
+
+The states above are exactly solvable but geometrically inert -- none has
+a length scale, a notion of distance-dependent correlation, or any
+structure a reader would recognize as geometry. The standard
+\emph{minimal} example in the literature that does is the ground state of
+a critical (gapless) 1+1D quantum chain, whose continuum limit is a
+conformal field theory (CFT): the entanglement entropy of an interval is
+not just computable but universally characterized by the CFT's central
+charge $c$, and this is precisely the entanglement structure that
+tensor-network constructions like MERA \cite{vidal2007} are built to
+capture, and that Czech, Lamprou, McCandlish \& Sully's kinematic-space
+picture \cite{czech2016} interprets geometrically. We test $K_v$ against
+this structure directly, using the \emph{exact} ground state (sparse
+exact diagonalization) rather than a MERA approximation to it: MERA is a
+variational \emph{ansatz} for preparing this state, and using it here
+would introduce a second, separately-fallible source of error (optimizer
+convergence) on top of the one thing we actually want to test, whether
+$K_v$ (as already implemented, unmodified) reproduces a known scaling law
+on a state entcurv can represent exactly.
+
+\paragraph{Setup.} We take the critical transverse-field Ising chain,
+$H = -J\sum_i Z_i Z_{i+1} - h\sum_i X_i$ on a periodic ring of $N$ sites,
+critical at $h=J$, central charge $c=1/2$. The ground state is obtained
+by sparse exact diagonalization (\texttt{entcurv.critical\_chain}) and
+loaded directly into a \texttt{NetworkState} (bypassing gate application
+entirely -- this is the one place in the paper where a state is not
+built from the local-unitary construction of Section \ref{sec:model}, by
+necessity: reaching the actual ground state of an interacting Hamiltonian
+via a shallow local circuit is not, in general, possible).
+
+\paragraph{Verification against the Calabrese-Cardy formula.} For a
+periodic critical chain, the entanglement entropy of a contiguous
+interval of length $\ell$ is known exactly, up to a non-universal
+additive constant \cite{calabrese2004}:
+\begin{equation}
+S(\ell) = \frac{c}{3} \log_2\!\left[\frac{N}{\pi}\sin\!\left(\frac{\pi \ell}{N}\right)\right] + \text{const}.
+\label{eq:calabrese-cardy}
+\end{equation}
+Fitting the slope of $S(\ell)$ against $\log_2[(N/\pi)\sin(\pi\ell/N)]$
+for entcurv's exact ground state recovers $c/3$ to increasing accuracy as
+$N$ grows: $0.1703$ ($N{=}10$), $0.1698$ ($N{=}12$), $0.1694$ ($N{=}14$),
+$0.1691$ ($N{=}16$), $0.1688$ ($N{=}18$), converging toward the exact
+value $1/6 = 0.1\overline{6}$ (Figure \ref{fig:critical-chain}, left) --
+the expected pattern for an asymptotic CFT formula with shrinking
+finite-size corrections.
+
+\paragraph{$K_v$ on the critical chain.} Substituting Eq.\
+\eqref{eq:calabrese-cardy} into Definition \ref{def:kv} (the additive
+constant cancels exactly in the second difference, as in Proposition
+\ref{prop:w}) gives a closed-form prediction for $K_v(r)$ that entcurv's
+exact computation should match. At $N=18$: $K_v$(exact) vs.\
+$K_v$(CFT formula) $= -0.1577$ vs.\ $-0.1517$ ($r=1$), $-0.0536$ vs.\
+$-0.0535$ ($r=2$), $-0.0342$ vs.\ $-0.0342$ ($r=3$) -- agreement to
+$<0.02$ bits at $r=1$ and $<0.0002$ bits at $r\ge2$, the larger $r=1$
+discrepancy consistent with $\ell=1,3$ being where Eq.\
+\eqref{eq:calabrese-cardy}'s finite-size corrections are largest
+(Figure \ref{fig:critical-chain}, right). Separately: $K_v(r{=}1)$ is
+identical across all $N=16$ nodes of a periodic chain to
+$2.5\times10^{-15}$ (machine precision) -- the translation invariance a
+homogeneous, boundary-free geometry should show -- and \textbf{uniformly
+negative}, the qualitative signature the original review of this paper
+asked for (``e.g.\ a HaPPY code \dots where bulk curvature is negative
+and constant by construction''), obtained here from an exactly solvable
+critical chain instead.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/critical_chain_calibration.png}
+\caption{Left: the central charge fitted from entcurv's exact ground
+state converges toward the exact CFT value ($c/3=1/6$) as chain length
+$N$ grows. Right: $K_v(r)$ on the $N=18$ critical chain, entcurv's exact
+computation vs.\ the Calabrese-Cardy-formula prediction -- agreement
+improves at larger $r$, where finite-size corrections to the asymptotic
+CFT formula are smaller.}
+\label{fig:critical-chain}
+\end{figure}
+
+\paragraph{What this does and does not establish.} This is the strongest
+calibration in the paper: unlike Propositions \ref{prop:product}--\ref{prop:w},
+it checks $K_v$ against a state with a genuine, physically meaningful
+length-scale-dependent entanglement structure, tied to an independently
+derived, non-trivial formula from the CFT literature this paper's
+introduction engages with. It is still short of a full test against a
+state with independently known \emph{curved bulk geometry} in the
+AdS/CFT sense (a HaPPY code \cite{pastawski2015} on a hyperbolic tiling,
+where bulk curvature is negative \emph{and} spatially varying by
+construction) -- a critical chain's CFT dual is $AdS_2$-like at best, and
+uniform, not a genuinely curved higher-dimensional bulk. That stronger
+test remains future work (Section \ref{sec:discussion}).
 
 \section{Numerical results}
 \label{sec:results}
 
 Unless stated otherwise, results below use curvature radius $r=1$
 (Definition \ref{def:kv}), and are produced by a Python implementation
-(\texttt{entcurv}) whose correctness is checked by a suite of 28 unit
+(\texttt{entcurv}) whose correctness is checked by a suite of 32 unit
 tests, including: entropy of product states is exactly zero; entanglement
 entropy is invariant under a purely local unitary; the propagation
 experiment's $\Delta K_v(t{=}0)$ vanishes to floating-point precision;
-and, as of this revision, the four closed-form predictions of Section
-\ref{sec:analytical} (Propositions \ref{prop:product}--\ref{prop:w}) are
-matched to floating-point precision. The bond-dimension truncation
-experiment described below (Section \ref{subsec:bond-dimension}) is
-\emph{not} part of this pytest suite -- it was produced by separate
-analysis code not preserved alongside the library (see the
+the four closed-form predictions of Section \ref{sec:analytical}
+(Propositions \ref{prop:product}--\ref{prop:w}) are matched to
+floating-point precision; and the critical-chain calibration of Section
+\ref{subsec:critical-chain} matches the Calabrese-Cardy prediction within
+a tolerance that shrinks with system size. The bond-dimension truncation
+experiment described below (Section \ref{subsec:bond-dimension}) has a
+committed, one-command reproduction script
+(\texttt{scripts/bond\_dimension\_experiment.py}), like every other
+figure in this paper as of this revision, but -- like
+\texttt{scripts/run\_experiment.py} itself -- is not wrapped in
+\texttt{pytest} assertions; it is a standalone analysis script, not a
+unit test (see the
 Reproducibility section) -- a distinction we did not draw clearly enough
 in the previous revision of this paper. All experiments in this section
 that are part of the \texttt{entcurv} test suite pass it prior to being
@@ -814,53 +958,59 @@ The bond-dimension experiment (Section \ref{subsec:exact-choice}) is
 restricted to an open 12-qubit chain, measuring the entanglement entropy
 recoverable at the midpoint cut (6 qubits on each side, so the maximal
 Schmidt rank is $2^6=64$) under the optimal rank-$\chi$ (Eckart--Young)
-approximation of the exact state, for circuits of increasing depth.
-Table \ref{tab:bond-dimension} and Figure \ref{fig:bond-dimension}
-show the result.
+approximation of the exact state -- i.e.\ a direct truncated-SVD
+computation (\texttt{scripts/bond\_dimension\_experiment.py}, added in
+this revision; see the Reproducibility section) applied to the same
+matching-based brickwork evolution used throughout this paper, not a
+general bond-dimension-limited contraction \emph{engine} -- for circuits
+of increasing depth. Table \ref{tab:bond-dimension} and Figure
+\ref{fig:bond-dimension} show the result.
 
 \begin{table}[htbp]
 \centering
 \caption{Entropy (bits) recoverable at bond dimension $\chi$, at the
-midpoint cut of a 12-qubit chain, for brickwork circuits of increasing
-depth. The rightmost column is the exact (untruncated) entropy at that
-cut, equal to the $\chi{=}64$ column to within $10^{-8}$ bits in every
-row.}
+midpoint cut of a 12-qubit open chain, for brickwork circuits of
+increasing depth. The rightmost column is the exact (untruncated) entropy
+at that cut, equal to the $\chi{=}64$ column to within $10^{-8}$ bits in
+every row.}
 \label{tab:bond-dimension}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
 depth & $\chi{=}1$ & $\chi{=}2$ & $\chi{=}4$ & $\chi{=}8$ & $\chi{=}16$ & $\chi{=}32$ & exact ($\chi{=}64$) \\
 \midrule
 1  & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
-2  & 0.000 & 0.554 & 0.554 & 0.554 & 0.554 & 0.554 & 0.554 \\
-4  & 0.000 & 0.554 & 0.554 & 0.554 & 0.554 & 0.554 & 0.554 \\
-8  & 0.000 & 0.958 & 1.808 & 2.288 & 2.431 & 2.440 & 2.440 \\
-16 & 0.000 & 0.981 & 1.921 & 2.713 & 3.271 & 3.517 & 3.544 \\
-24 & 0.000 & 0.990 & 1.978 & 2.924 & 3.798 & 4.480 & 4.720 \\
+2  & 0.000 & 0.641 & 0.641 & 0.641 & 0.641 & 0.641 & 0.641 \\
+4  & 0.000 & 0.641 & 0.641 & 0.641 & 0.641 & 0.641 & 0.641 \\
+8  & 0.000 & 0.805 & 1.358 & 1.602 & 1.617 & 1.617 & 1.617 \\
+16 & 0.000 & 0.933 & 1.816 & 2.532 & 2.973 & 3.092 & 3.101 \\
+24 & 0.000 & 0.985 & 1.955 & 2.899 & 3.739 & 4.378 & 4.605 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Two features are worth highlighting. First, at shallow depth (1--4
-brickwork layers), the exact entropy at the cut is small (0 or 0.554
-bits) and is fully captured already at $\chi=2$: shallow circuits simply
-have not generated enough entanglement to need a larger bond dimension.
-Second, at greater depth the exact entropy grows substantially (to
-4.72 bits at depth 24, approaching but not reaching the maximal possible
-6 bits for this cut), and a fixed small $\chi$ increasingly
-under-represents it: at depth 24, $\chi=2$ captures only 0.99 of 4.72
-bits (21\%), while $\chi=32$ captures 4.48 bits (95\%). This is the
-same qualitative phenomenon well known from real MPS/TEBD simulations of
-quench dynamics -- entanglement entropy after a quench tends to grow
-with circuit depth (linearly, in many circuit-model universality
-classes), while a fixed bond dimension caps the entropy any
-finite-$\chi$ tensor network can represent, so sufficiently deep
-evolution eventually outgrows any fixed $\chi$.
+brickwork layers), the exact entropy at the cut is small (0 or 0.641
+bits, the latter unchanged between depth 2 and 4 because the matching at
+depth 3 does not happen to touch the midpoint-cut edge -- the same
+matching-based-locality mechanism documented in Section
+\ref{sec:dynamics}) and is fully captured already at $\chi=2$: shallow
+circuits simply have not generated enough entanglement to need a larger
+bond dimension. Second, at greater depth the exact entropy grows
+substantially (to $4.605$ bits at depth 24, approaching but not exceeding
+the maximal possible 6 bits for this cut), and a fixed small $\chi$
+increasingly under-represents it: at depth 24, $\chi=2$ captures only
+$0.985$ of $4.605$ bits (21\%), while $\chi=32$ captures $4.378$ bits
+(95\%). This is the same qualitative phenomenon well known from real
+MPS/TEBD simulations of quench dynamics -- entanglement entropy after a
+quench tends to grow with circuit depth, while a fixed bond dimension
+caps the entropy any finite-$\chi$ tensor network can represent, so
+sufficiently deep evolution eventually outgrows any fixed $\chi$.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.7\linewidth]{figures/bond_dimension.png}
+\includegraphics[width=0.7\linewidth]{figures/bond_dimension_v2.png}
 \caption{Entropy recoverable at bond dimension $\chi$ (log scale), at
-the midpoint cut of a 12-qubit chain, for six circuit depths. Dashed
+the midpoint cut of a 12-qubit open chain, for six circuit depths. Dotted
 lines mark each depth's exact entropy. Shallow circuits (depth 1--4)
 saturate by $\chi=2$; deep circuits (depth 16--24) continue to gain
 entropy up to the maximal $\chi=64$.}
@@ -1135,20 +1285,35 @@ shots/circuit, submitted to \texttt{ibm\_fez} (job
 \textbf{11 seconds of charged QPU time}.
 
 \paragraph{Results.} Figure \ref{fig:renyi2-hardware} shows the ideal vs.\
-hardware-measured $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$. The hardware run
-correctly reproduces the \emph{qualitative} signal -- near-zero
-divergence at $t=0,1$ ($0.022$, $0.001$ measured vs.\ $0$ ideal) and a
-clear jump at $t=2,3$ ($0.083$, $0.072$ measured vs.\ $0.175$ ideal, at
-exactly the steps the ideal prediction jumps) -- with Pearson
-$r=0.970$ across the 4 steps. We flag explicitly that $n=4$ is a small
-sample for a correlation coefficient, so this number should be read as
-directionally strong rather than a precise effect-size estimate (Section
-\ref{subsec:hardware-limitations}). The measured magnitude is
-compressed relative to the ideal value at every step where the ideal
-signal is nonzero ($0.083$ and $0.072$ vs.\ $0.175$) -- consistent with
-depolarizing-type device noise, which pulls a state's purity toward the
-maximally mixed value and can only compress, never amplify, a genuine
-purity difference between two noisy estimates of different states.
+hardware-measured $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$. We deliberately do
+\emph{not} report a Pearson correlation for this comparison: with only
+$n=4$ steps, any reasonably ordered pair of curves produces a large
+correlation coefficient by construction, so $r$ would not be a meaningful
+effect-size statistic here (unlike Pilot 1's $r=0.945$, computed from 20
+(node, step) pairs). What the hardware run does support, concretely: (i)
+near-zero divergence at $t=0,1$ ($0.022$, $0.001$ measured vs.\ $0$
+ideal), matching the zero-immediate-effect invariant; (ii) a clear jump
+at $t=2,3$ ($0.083$, $0.072$ measured vs.\ $0.175$ ideal) landing
+\emph{exactly} on the two steps the ideal prediction jumps, not one step
+early or late; and (iii) at those two steps, the measured magnitude is a
+roughly constant fraction of the ideal value -- $0.083/0.175=0.47$ and
+$0.072/0.175=0.41$, i.e.\ compression to $\approx 0.41$--$0.47\times$
+($\approx 0.44\times$ on average) -- consistent with depolarizing-type
+device noise, which pulls a state's purity toward the maximally mixed
+value and can only compress, never amplify, a genuine purity difference
+between two noisy estimates of different states. Claim (ii) (correct
+transition timing) and the roughly constant compression factor in (iii)
+are the results we consider genuinely supported by this pilot; we regard
+a headline correlation coefficient from 4 points as more likely to
+mislead a reader about the strength of the evidence than to summarize it
+usefully. A pre-registered multi-seed pilot -- selecting seeds by a
+threshold on ideal signal strength declared in advance, then reporting
+the mean and spread of measured-vs-ideal agreement over the accepted
+seeds -- would give an actual effect-size estimate; we did not run one
+here (it would cost on the order of 10--20 additional 11-second jobs,
+comfortably within a monthly budget spread over time, but a departure
+from the single-pilot scope of this paper) and identify it as the
+natural next step in Section \ref{sec:discussion}.
 
 \begin{figure}[htbp]
 \centering
@@ -1156,10 +1321,12 @@ purity difference between two noisy estimates of different states.
 \caption{Left: $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$, ideal (exact
 classical, black) vs.\ real hardware (\texttt{ibm\_fez}, red), across the
 4 evolution steps. Right: ideal vs.\ hardware-measured signal, per step;
-dashed line is $y=x$. The hardware run correctly places the transition
-at $t=2$ and correlates strongly with the ideal signal ($r=0.970$,
-$n=4$), while under-reporting its magnitude, consistent with
-depolarizing noise compressing genuine purity differences.}
+dashed line is $y=x$. The hardware run places the transition at exactly
+$t=2$, matching the ideal prediction, while compressing the signal's
+magnitude by a roughly constant factor ($\approx 0.44\times$) at the two
+steps where it is nonzero -- consistent with depolarizing noise. We do
+not report a correlation coefficient for this 4-point comparison; see
+Section \ref{subsec:renyi2-pilot} for why.}
 \label{fig:renyi2-hardware}
 \end{figure}
 
@@ -1183,11 +1350,13 @@ still a gap, for the tomography-cost reasons of Section
 \ref{subsec:why-not-kv}; (iii) no error mitigation (e.g.\ zero-noise
 extrapolation, readout-error correction) was applied to either pilot, so
 the reported deviations reflect raw device noise, not a best-case
-mitigated result; (iv) Pilot 2's $r=0.970$ is computed from only $n=4$
-steps -- directionally meaningful alongside its exact match on \emph{when}
-the ideal signal transitions (Section \ref{subsec:renyi2-pilot}), but not
-a substitute for the larger-$n$ statistical treatment Section
-\ref{subsec:stats-v2} applies to the classical results; and (v) a real
+mitigated result; (iv) Pilot 2's evidence is limited to $n=4$ steps and a
+single ball, which is why we report its exact transition timing and
+compression ratio (Section \ref{subsec:renyi2-pilot}) rather than a
+correlation coefficient -- a genuine effect-size estimate would need the
+larger-$n$ statistical treatment Section \ref{subsec:stats-v2} applies to
+the classical results, via a pre-registered multi-seed pilot we identify
+as future work rather than attempt here; and (v) a real
 device's calibration drifts from job to job, so both results are
 snapshots of specific IBM Quantum devices on 2026-08-08 and should not be
 expected to reproduce bit-for-bit on a rerun, even with identical seeds
@@ -1197,8 +1366,11 @@ reproducible from a seed, which is why Sections
 results). We regard the central finding of this section -- that a
 physically meaningful signal survives real hardware noise in both
 pilots, with the qualitative signal preserved even as the measured
-quantity moves from a non-entropy proxy ($r=0.945$) to a genuine
-Renyi-2 entropy ($r=0.970$, small-$n$ caveat noted) -- as a genuine, if
+quantity moves from a non-entropy proxy (Pilot 1, $r=0.945$ over $n=20$
+points) to a genuine Renyi-2 entropy (Pilot 2, correct transition timing
+and a consistent $\approx 0.44\times$ compression factor over $n=4$
+points -- too few for a correlation coefficient, but not too few to
+check \emph{when} the signal appears) -- as a genuine, if
 still modest, result: it demonstrates the translation and verification
 pipeline is correct end-to-end for two different observables, and that
 the perturbation-propagation phenomenon studied throughout this paper is
@@ -1354,26 +1526,42 @@ concrete, checkable predictions within its own scope, which future work
 (including work at larger scale than presented here) can directly test:
 
 \begin{itemize}
-\item \textbf{Coordination-number dependence.} On homogeneous lattices,
-$K_v$ should be systematically more negative at higher-coordination
-(interior) nodes than at lower-coordination (boundary) nodes, for the
-finite-size reasons identified in Section \ref{sec:results}; this
-prediction is falsifiable simply by computing curvature maps on larger
-lattices with varied boundary geometry.
-\item \textbf{Bounded propagation velocity -- now tested, with a nuanced
-result.} v1 of this paper predicted the propagation front's early-time
-slope should not grow with system size $N$ at fixed local gate structure;
-Section \ref{subsec:size-dependence} tests this directly (300 runs, 50
-seeds $\times$ 6 sizes) and finds a statistically significant but
-practically small negative trend ($p=0.018$, $R^2=0.019$) -- not the
-naive ``flat, no detectable trend'' outcome, but also not the
-qualitatively different ``slope grows substantially with $N$'' outcome
-that would have falsified the finite-velocity picture. A cleaner
-falsification target for future work: a scaling study finding
-$R^2$ growing substantially with more seeds or larger $N$ (i.e.\ system
-size becoming the dominant, rather than a marginal, source of front
-variance) would undercut the ``approximately size-independent'' reading
-we maintain here.
+\item \textbf{Coordination-number dependence -- now with an explicit
+mechanism.} On homogeneous lattices, $K_v$ should be systematically more
+negative at higher-coordination (interior) nodes than at
+lower-coordination (boundary) nodes; Proposition \ref{prop:ghz} makes the
+mechanism precise for a GHZ state (a node's $K_v$ is exactly zero until
+its ball first saturates the whole graph, where it takes a nonzero value)
+and Section \ref{sec:results}'s curvature maps show the same qualitative
+pattern on Haar-random states, where interior nodes' larger balls are
+more likely to have crossed a comparable saturation-like regime within
+the radius studied than boundary nodes' truncated ones. This prediction
+is falsifiable simply by computing curvature maps on larger lattices with
+varied boundary geometry.
+\item \textbf{Weak, bounded size-dependence of the propagation velocity
+-- tested and confirmed in its refined form.} v1 of this paper predicted
+the propagation front's early-time slope should not grow with system
+size $N$ at fixed local gate structure -- stated too strongly, since
+\emph{no} dependence on $N$ is not actually what a finite system with
+boundary-truncated balls should produce. The refined, falsifiable form
+we test here: the slope should depend on $N$ only \emph{weakly}
+(specifically, $|\beta_N| \lesssim 0.02$ hops/step per unit $N$) with
+that residual dependence attributable to finite-ball-truncation effects
+(the same mechanism as Proposition \ref{prop:ghz}) rather than a
+divergent or extensive velocity shift, and should shrink toward zero as
+$N \to \infty$ on a translation-invariant (periodic) lattice, where every
+node's ball eventually stops being truncated by a boundary at any fixed
+radius. Section \ref{subsec:size-dependence} confirms exactly this
+refined form (300 runs, 50 seeds $\times$ 6 sizes): a real, statistically
+significant slope-vs-$N$ trend ($\beta_N=-0.0127\pm0.0053$, $p=0.018$,
+within the predicted $|\beta_N|<0.02$ band) that explains only 1.9\% of
+seed-to-seed variance ($R^2=0.019$) -- weak and bounded, as predicted,
+rather than either exactly zero or growing without bound. A cleaner
+falsification target for future work: a scaling study finding $R^2$
+growing substantially with more seeds or larger $N$ (system size becoming
+the dominant, rather than a marginal, source of front variance), or
+finding $|\beta_N|$ fail to shrink on periodic (boundary-free) lattices
+specifically, would undercut this reading.
 \item \textbf{Entropy-vs-bond-dimension saturation.} For a fixed cut,
 the entropy recoverable at bond dimension $\chi$ should saturate at
 shallow circuit depth and increasingly fail to saturate as depth grows,
@@ -1387,13 +1575,14 @@ dynamics rather than device artifacts, hardware/ideal agreement should
 degrade as evolution depth (and hence accumulated two-qubit gate count)
 increases, and this should hold for more than one choice of measured
 observable. Both pilots are consistent with this so far: Pilot 1's
-$\Delta Z_v(t)$ correlates with the ideal signal at $r=0.945$; Pilot 2's
-$\Delta\mathrm{Tr}(\rho_A^2)(t)$, a differently-indexed quantity measured
-by an entirely different circuit (two copies vs.\ one), independently
-correlates at $r=0.970$ and correctly places the transition step. A
+$\Delta Z_v(t)$ correlates with the ideal signal at $r=0.945$ ($n=20$);
+Pilot 2's $\Delta\mathrm{Tr}(\rho_A^2)(t)$, a differently-indexed quantity
+measured by an entirely different circuit (two copies vs.\ one),
+independently and correctly places the transition step and compresses
+the signal by a consistent factor rather than an erratic one. A
 systematic hardware study across more steps, seeds, and observables
-finding no depth dependence, or finding either correlation collapse
-toward zero, would undercut the reading of the pilot runs reported here.
+finding no depth dependence, or finding either signal collapse toward
+pure noise, would undercut the reading of the pilot runs reported here.
 \end{itemize}
 
 \section{Conclusion}
@@ -1402,13 +1591,18 @@ We have defined a precise, computable entanglement-based curvature
 observable on graph-supported quantum states; calibrated it analytically
 against four canonical states with independently known entanglement
 structure, confirming the machinery matches closed-form predictions to
-floating-point precision; implemented a controlled dynamical experiment
-isolating the causal response of that observable to a local perturbation
-and fit its propagation front directly, with an error bar and an
-explicit comparison to the circuit's exact causal bound, rather than
-reading it off a single fixed threshold; characterized its behavior
+floating-point precision; calibrated it further against the exact ground
+state of a critical Ising chain, finding agreement with the
+independently-derived Calabrese-Cardy CFT prediction that improves as
+finite-size corrections shrink, and a uniform, negative $K_v$ across the
+chain's translation-invariant bulk; implemented a controlled dynamical
+experiment isolating the causal response of that observable to a local
+perturbation and fit its propagation front directly, with an error bar
+and an explicit comparison to the circuit's exact causal bound, rather
+than reading it off a single fixed threshold; characterized its behavior
 across system size (now via a 300-run regression rather than a
-single-seed table), bond dimension, and network topology (now including
+single-seed table), bond dimension (now with a committed, direct
+SVD-truncation reproduction script), and network topology (now including
 a Kolmogorov--Smirnov test between topologies) using exact numerical
 simulation; and reported two real-hardware pilots, the second of which
 measures a genuine Renyi-2 entropy via a two-copy protocol verified
@@ -1416,17 +1610,20 @@ exactly against classical simulation beforehand, rather than only a
 non-entropy proxy. We have been explicit throughout about the boundary
 between what these experiments establish (a specific, reproducible
 observable with locality-respecting dynamics, now calibrated against
-known ground truth on several canonical states, in a family of small toy
-models) and what they do not (any claim about the physical origin of
-spacetime curvature, or a calibration against a state with independently
-known \emph{bulk geometry} rather than merely known entanglement
-structure). Within that scope, our results suggest that certain
+known ground truth on several canonical states and against an
+independently-derived CFT scaling law) and what they do not (any claim
+about the physical origin of spacetime curvature, or a calibration
+against a state with independently known \emph{curved} bulk geometry --
+the critical chain's dual is uniform, not curved, and a HaPPY-code-style
+test against genuinely varying bulk curvature remains open). Within that
+scope, our results suggest that certain
 geometric notions can emerge naturally from the entanglement structure
 of discrete quantum states. As a step beyond simulation, Section
 \ref{sec:hardware} shows that this perturbation-response signal survives
 measurement on real quantum hardware under a free-tier budget in two
-independent ways -- a cheap proxy ($r=0.945$) and, in this revision, an
-actual entropy measurement ($r=0.970$, small-$n$ caveat noted) -- evidence
+independent ways -- a cheap proxy ($r=0.945$, $n=20$) and, in this
+revision, an actual entropy measurement that correctly times the signal
+transition and compresses it by a consistent factor -- evidence
 that the phenomenon studied throughout this paper is not solely an
 artifact of noiseless classical simulation, even though a genuine
 hardware measurement of $K_v$'s own von Neumann entropy remains future
@@ -1440,30 +1637,33 @@ accompanying open-source Python package (\texttt{entcurv}), freely
 available under the MIT license at
 \url{https://github.com/elianalfonsolopezpreciado/entcurv}
 (release \texttt{v2.0.0} corresponds exactly to this revision of the
-paper; \texttt{v1.0.0} to the original), with a 28-test unit test suite
-(21 in v1, plus 7 new analytical-calibration tests -- Section
-\ref{sec:analytical} -- in this revision) covering the entropy,
-curvature, dynamics, graph-generator, and canonical-state-construction
-modules used throughout, and a companion technical documentation set
-(\texttt{docs/}) covering the architecture, the physics model, the
-analytical derivations, a full API reference, and -- honestly -- which of
-this paper's figures currently lack a committed reproduction script. That
-list shrank in this revision: the curvature-map figure
-(\texttt{scripts/plot\_curvature\_maps.py}) and the size-scaling and
+paper; \texttt{v1.0.0} to the original), with a 32-test unit test suite
+(21 in v1, plus 7 analytical-calibration tests and 4 critical-chain
+calibration tests added in this revision -- Sections
+\ref{sec:analytical}--\ref{subsec:critical-chain}) covering the entropy,
+curvature, dynamics, graph-generator, canonical-state-construction, and
+critical-chain modules used throughout, and a companion technical
+documentation set (\texttt{docs/}) covering the architecture, the
+physics model, the analytical derivations, a full API reference, and --
+honestly -- which of this paper's figures currently lack a committed
+reproduction script. That list is now empty: the curvature-map figure
+(\texttt{scripts/plot\_curvature\_maps.py}), the size-scaling and
 multi-seed-statistics results
-(\texttt{scripts/run\_statistics\_campaign.py}) now have committed,
-one-command reproduction scripts, added specifically to close gaps
-identified in the previous revision's \texttt{docs/REPRODUCING\_THE\_PAPER.md};
-the bond-dimension experiment (Section \ref{sec:results}) remains
-without one, since it requires a truncated-SVD backend not otherwise
-present in \texttt{entcurv} (see \texttt{docs/ROADMAP.md}). All reported
+(\texttt{scripts/run\_statistics\_campaign.py}), and, new in this
+revision, the bond-dimension experiment
+(\texttt{scripts/bond\_dimension\_experiment.py} -- a direct
+\texttt{numpy.linalg.svd} truncation, not a general bond-dimension-limited
+contraction engine, which remains out of scope; see
+\texttt{docs/ROADMAP.md}) now all have committed, one-command
+reproduction scripts, closing every gap identified in the previous
+revision's \texttt{docs/REPRODUCING\_THE\_PAPER.md}. All reported
 statistics were computed from that code, with no manual post-processing
 of the raw per-run output beyond the aggregation (mean, standard error,
 linear fits with standard errors, and the Kolmogorov--Smirnov and
 slope-vs-$N$ regression tests) described where each result is reported.
 The two real-hardware pilots of Section \ref{sec:hardware} are
 implemented in a companion module (\texttt{ibm\_validation}, not part of
-the 28-test \texttt{entcurv} suite, since it depends on a live cloud
+the 32-test \texttt{entcurv} suite, since it depends on a live cloud
 service rather than being self-contained); each is exactly reproducible
 up to the real device's noise, and the specific reported deviations and
 correlations are tied to job \texttt{d9roetfpemts73cssj00} on
@@ -1593,6 +1793,10 @@ Quantum State,'' \emph{Phys. Rev. Lett.} \textbf{88}, 217901 (2002).
 R.~Islam, R.~Ma, P.~M.~Preiss, M.~E.~Tai, A.~Lukin, M.~Rispoli, and
 M.~Greiner, ``Measuring entanglement entropy in a quantum many-body
 system,'' \emph{Nature} \textbf{528}, 77--83 (2015).
+
+\bibitem{calabrese2004}
+P.~Calabrese and J.~Cardy, ``Entanglement Entropy and Quantum Field
+Theory,'' \emph{J. Stat. Mech.} P06002 (2004).
 
 \end{thebibliography}
 

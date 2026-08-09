@@ -4,11 +4,12 @@
 pytest tests/ -v
 ```
 
-28 tests (21 in v1, plus 7 analytical-calibration tests added in v2), all
-under 15 seconds, zero network access, zero randomness left unseeded.
-This document lists what each one checks and, more importantly, *why* —
-several of these tests exist specifically because an earlier, subtly
-wrong implementation passed everything except them.
+32 tests (21 in v1, plus 7 analytical-calibration and 4 critical-chain
+calibration tests added in v2), all under ~25 seconds, zero network
+access, zero randomness left unseeded. This document lists what each one
+checks and, more importantly, *why* — several of these tests exist
+specifically because an earlier, subtly wrong implementation passed
+everything except them.
 
 ## `tests/test_graphs.py` (6 tests)
 
@@ -119,6 +120,33 @@ simulation against ground truth computed by hand.
   the W-state constructor gives the same physical state (same `S(A)` for
   matching subsets) regardless of the node order used to build it, as
   required by the state's permutation symmetry.
+
+## `tests/test_critical_chain.py` (4 tests, added in v2)
+
+Calibrates `entcurv` against the exact ground state of the critical
+transverse-field Ising chain, checked against the independently-known
+Calabrese-Cardy CFT entanglement-scaling formula — see
+[ANALYTICAL_RESULTS.md](ANALYTICAL_RESULTS.md) §5. Unlike
+`test_analytical.py`'s exact closed forms, this is an *asymptotic*
+prediction with finite-size corrections, so these tests check
+convergence rather than exact equality.
+
+- `test_ground_state_is_normalized`: basic sanity check on the sparse
+  exact-diagonalization ground state.
+- `test_fitted_central_charge_converges_toward_exact_value`: fitting
+  `S(l)` against the CFT formula's functional form recovers `c/3`
+  increasingly accurately as chain length `N` grows — checks both that
+  the largest-`N` fit is close to exact *and* that the error shrinks
+  monotonically with `N` (the signature of a correct asymptotic
+  approximation, not a coincidental match at one size).
+- `test_kv_matches_cft_formula_prediction`: `K_v(r)`, computed exactly by
+  `entcurv`, matches the value obtained by substituting the CFT formula
+  into Definition 1, at `r >= 2` where finite-size corrections are
+  smaller.
+- `test_kv_is_translation_invariant_on_periodic_critical_chain`: `K_v` is
+  identical (to floating-point precision) at every node of a periodic
+  chain, and uniformly negative — the "constant curvature" signature
+  expected of a homogeneous, boundary-free state.
 
 ## What is *not* covered by this suite
 

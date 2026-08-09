@@ -154,16 +154,77 @@ by `pytest.approx`'s tolerance, not by any approximation in the code) —
 see `test_w_state_curvature_matches_closed_form_from_ball_sizes`, checked
 on both a ring and a binary tree.
 
-## What this does and doesn't establish
+## What Propositions 1–4 do and don't establish
 
 These four checks confirm that `entcurv`'s entropy/curvature pipeline
 computes $K_v$ *correctly* — i.e., matches independently-derived ground
-truth — on states with known entanglement structure. They do **not**
-constitute the stronger calibration a reviewer might reasonably still
-want: comparing $K_v$ against a state where the *bulk geometry* is known
-independently (e.g. a HaPPY code on a hyperbolic tiling, where the bulk
-curvature is negative and constant by construction) remains future work
-— see [ROADMAP.md](ROADMAP.md). Product/Bell/GHZ/W states have simple,
-exactly-solvable entanglement structure, but none of them is a model of
-a curved bulk geometry in the AdS/CFT sense; they calibrate the
-*machinery*, not the *geometric interpretation*.
+truth — on states with known entanglement structure. None of the four is
+a model of a curved bulk geometry in the AdS/CFT sense; by themselves
+they calibrate the *machinery*, not the *geometric interpretation*.
+Section 5 below attempts the stronger calibration.
+
+## 5. Critical chain — calibration against a known CFT entanglement scaling law (v2)
+
+Product/Bell/GHZ/W states are exactly solvable but geometrically inert —
+none has a length scale or any distance-dependent structure a reader
+would recognize as geometry. The standard minimal example that does is
+the ground state of a critical (gapless) 1+1D quantum chain: its
+continuum limit is a conformal field theory (CFT), and the entanglement
+entropy of an interval is universally characterized by the CFT's central
+charge $c$ — exactly the structure MERA (Vidal 2007) is built to capture,
+and that Czech, Lamprou, McCandlish & Sully's kinematic-space picture
+interprets geometrically. `entcurv.critical_chain` computes the *exact*
+ground state (sparse exact diagonalization) of the critical
+transverse-field Ising chain, $H = -J\sum_i Z_iZ_{i+1} - h\sum_i X_i$ on
+a periodic ring, critical at $h=J$ (central charge $c=1/2$) — not a MERA
+*approximation* to it, since MERA is a variational ansatz whose optimizer
+convergence would be a second, separately-fallible source of error on top
+of the one thing being tested here.
+
+**Claim (Calabrese & Cardy, 2004).** For a periodic critical chain of $N$
+sites, the entanglement entropy of a contiguous interval of length $\ell$
+is, up to a non-universal additive constant:
+$$S(\ell) = \frac{c}{3}\log_2\!\left[\frac{N}{\pi}\sin\!\left(\frac{\pi\ell}{N}\right)\right] + \text{const}.$$
+
+**What we check.** Two things, both against this formula, neither
+assumed:
+
+1. *Central charge recovery*: fitting the slope of `entcurv`'s exact
+   $S(\ell)$ against $\log_2[(N/\pi)\sin(\pi\ell/N)]$ should recover
+   $c/3 = 1/6$, increasingly accurately as $N$ grows (finite-size
+   corrections to the asymptotic CFT formula shrink). Measured:
+   $0.1703 \to 0.1698 \to 0.1694 \to 0.1691 \to 0.1688$ for
+   $N=10,12,14,16,18$ — monotonic convergence toward $0.1\overline{6}$.
+2. *$K_v$ itself*: substituting the formula into Definition 2 (the
+   additive constant cancels exactly in the second difference, exactly as
+   in Proposition 4) gives a closed-form $K_v(r)$ prediction. At $N=18$:
+   exact vs. formula-predicted $K_v$ agree to $<0.02$ bits at $r=1$ and
+   $<0.0002$ bits at $r\ge2$ (the $r=1$ gap consistent with $\ell=1,3$
+   being where the asymptotic formula's finite-size corrections are
+   largest).
+
+**A bonus, unplanned check.** $K_v(r{=}1)$ computed on a 16-node periodic
+chain is identical across all 16 nodes to $2.5\times10^{-15}$ (machine
+precision) — the translation invariance a homogeneous, boundary-free
+geometry should show — and **uniformly negative**. This is the
+qualitative signature ("bulk curvature negative and constant by
+construction") a HaPPY-code test would target, obtained here from a
+genuinely exactly-solvable state instead.
+
+Verified in `tests/test_critical_chain.py`; the figure and full numbers
+are produced by `scripts/critical_chain_calibration.py`.
+
+## What this does and doesn't establish, overall
+
+The critical-chain calibration is the strongest in this document: it
+checks $K_v$ against a state with genuine, physically meaningful,
+length-scale-dependent entanglement structure, tied to an independently
+derived formula from the literature this project's paper engages with —
+not just an internally-consistent closed form. It is still short of the
+stronger calibration a reviewer might reasonably still want: comparing
+$K_v$ against a state with independently known **curved** bulk geometry
+(e.g. a HaPPY code on a hyperbolic tiling, where bulk curvature is
+negative *and spatially varying* by construction). A critical chain's
+holographic dual is uniform ($AdS_2$-like), not genuinely curved in the
+sense a HaPPY-code test would probe. That stronger test remains future
+work — see [ROADMAP.md](ROADMAP.md).

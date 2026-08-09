@@ -25,6 +25,14 @@ def ring(n: int) -> nx.Graph:
     return _finalize(nx.cycle_graph(n))
 
 
+def path(n: int) -> nx.Graph:
+    """An open 1D chain (no wraparound edge), used for the
+    bond-dimension-truncation experiment, where a single bond cut needs
+    an unambiguous Schmidt decomposition -- a ring's periodicity would
+    give every cut two boundaries instead of one."""
+    return _finalize(nx.path_graph(n))
+
+
 def square_lattice(rows: int, cols: int, periodic: bool = False) -> nx.Graph:
     g = nx.grid_2d_graph(rows, cols, periodic=periodic)
     return _finalize(g)
@@ -57,6 +65,7 @@ def random_regular(n: int, d: int, seed: int | None = None) -> nx.Graph:
 
 GENERATORS = {
     "ring": ring,
+    "path": path,
     "square": square_lattice,
     "hex": hex_lattice,
     "tree": binary_tree,

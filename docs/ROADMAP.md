@@ -7,16 +7,22 @@ picking this up.
 
 ## Near-term, small effort
 
-1. ~~Commit the missing figure-reproduction scripts.~~ **Done in v2** for
-   three of the original four (curvature maps: `scripts/plot_curvature_maps.py`;
-   size-scaling and multi-seed statistics: `scripts/run_statistics_campaign.py`).
-   Bond-dimension truncation remains open — see item 2 below and
+1. ~~Commit the missing figure-reproduction scripts.~~ **Done in v2**, all
+   four of the originally-documented gaps: curvature maps
+   (`scripts/plot_curvature_maps.py`), size-scaling and multi-seed
+   statistics (`scripts/run_statistics_campaign.py`), and bond-dimension
+   truncation (`scripts/bond_dimension_experiment.py`, a direct
+   `numpy.linalg.svd` truncation — see item 2 for the bigger, still-open
+   ask this does *not* attempt). See
    [REPRODUCING_THE_PAPER.md](REPRODUCING_THE_PAPER.md).
-2. **A `chi`-truncated (bond-dimension-limited) entropy backend** for 1D
-   chains, matching the paper's Section 5 bond-dimension experiment —
-   truncated-SVD of a Schmidt decomposition at a fixed cut, slotting in
-   behind `entropy_of_subset`'s interface (see
-   [ARCHITECTURE.md](ARCHITECTURE.md), "Extension points").
+2. **A general bond-dimension-limited contraction *engine*** for
+   arbitrary graphs (not just 1D chains). `scripts/bond_dimension_experiment.py`
+   (item 1) already does the simple 1D-chain SVD truncation the paper's
+   Table 2 needs; what remains open is the harder engineering problem —
+   a properly canonicalized tree tensor network or PEPS contraction for
+   general graph topologies, slotting in behind `entropy_of_subset`'s
+   interface (see [ARCHITECTURE.md](ARCHITECTURE.md), "Extension
+   points").
 3. **CI**: a GitHub Actions workflow running `pytest tests/ -v` on push
    would catch regressions automatically; there is none yet.
 
@@ -59,13 +65,34 @@ picking this up.
 
 ## Larger, more speculative
 
-7. **A systematic hardware noise-vs-depth study**: more seeds, more
+7. **A HaPPY-code test against known *curved* bulk geometry.**
+   **Partially done in v2**: `entcurv/critical_chain.py` calibrates $K_v$
+   against the exact ground state of a critical Ising chain, matching
+   the independently-known Calabrese-Cardy CFT entanglement-scaling
+   formula — see [ANALYTICAL_RESULTS.md](ANALYTICAL_RESULTS.md) §5. What
+   remains: a critical chain's holographic dual is uniform ($AdS_2$-like),
+   not genuinely *curved*. A stronger test needs a HaPPY code
+   (Pastawski, Yoshida, Harlow & Preskill 2015) on a hyperbolic $\{5,4\}$
+   or $\{5,3\}$ tiling, where bulk curvature is negative *and spatially
+   varying* by construction — a substantially larger implementation
+   (correctly wiring a perfect-tensor pentagon code's bulk/boundary legs
+   onto a hyperbolic tessellation graph) that was judged too large a new
+   source of potential subtle bugs to attempt alongside everything else
+   in this revision, and is left as the natural next step for whoever
+   picks this up.
+8. **A systematic hardware noise-vs-depth study**: more seeds, more
    topologies, more evolution steps, on real IBM Quantum hardware, to
    test the falsifiable prediction stated in the paper's Discussion
    section ("hardware/ideal correlation should degrade with depth, not
-   stay flat or collapse to zero"). Requires either a paid QPU-time plan
-   or patience across many monthly 10-minute allowances.
-8. **An analogous entropic-curvature-style metric for classical sequence
+   stay flat or collapse to zero"). A pre-registered multi-seed version of
+   Pilot 2 specifically (Section 7.6 of the paper) — selecting seeds by an
+   ideal-signal-strength threshold declared in advance, then reporting
+   mean/spread of measured-vs-ideal agreement over the accepted seeds —
+   would also finally give Pilot 2 an actual effect-size estimate, which
+   its current $n=4$ pilot deliberately does not claim to provide.
+   Requires either a paid QPU-time plan or patience across many monthly
+   10-minute allowances.
+9. **An analogous entropic-curvature-style metric for classical sequence
    models** (spiking neural networks, hyperdimensional computing): if a
    `K_v`-like second-difference-of-an-information-quantity construction
    is meaningful for entanglement entropy on a graph-supported quantum
