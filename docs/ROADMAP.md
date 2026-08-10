@@ -84,16 +84,18 @@ picking this up.
    evolution steps, more system sizes, on real IBM Quantum hardware, to
    test the falsifiable prediction stated in the paper's Discussion
    section ("hardware/ideal correlation should degrade with depth, not
-   stay flat or collapse to zero"). **Partially done**: a pre-registered
-   20-seed replication of Pilot 2 (Section 7.7 of the paper,
-   `ibm_validation/submit_renyi2_multiseed.py`) gave Pilot 2 an actual
-   effect-size estimate for the first time (`r=0.41`, `p=0.008`, `n=40`
-   on the signal-bearing steps) — real but moderate, with substantial
-   seed-to-seed variability (peak-timing match only 55%; compression
-   factor `0.52±0.31`). What remains: the same pre-registered-replication
-   treatment for Pilot 1, and extending either pilot to more topologies
-   and system sizes, which requires either a paid QPU-time plan or
-   patience across many monthly 10-minute allowances.
+   stay flat or collapse to zero"). **Partially done**: both pilots now
+   have a pre-registered multi-seed replication.
+   Pilot 2's (Section 7.8 of the paper, `ibm_validation/submit_renyi2_multiseed.py`)
+   gave it an actual effect-size estimate for the first time (`r=0.41`,
+   `p=0.008`, `n=40` on the signal-bearing steps) — real but moderate,
+   with substantial seed-to-seed variability (peak-timing match only
+   55%; compression factor `0.52±0.31`). Pilot 1's (Section 7.6,
+   `ibm_validation/submit_z_multiseed.py`) held up far more tightly:
+   per-seed `r=0.969±0.024` across all 20 seeds, none below `r=0.88`.
+   What remains: extending either pilot to more topologies and system
+   sizes, which requires either a paid QPU-time plan or patience across
+   many monthly 10-minute allowances.
 9. **An analogous entropic-curvature-style metric for classical sequence
    models** (spiking neural networks, hyperdimensional computing): if a
    `K_v`-like second-difference-of-an-information-quantity construction

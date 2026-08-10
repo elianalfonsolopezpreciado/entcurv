@@ -299,10 +299,33 @@ python -m ibm_validation.noisy_rehearsal      # free, local
 python -c "from ibm_validation.submit_real import submit; submit(confirm=True)"
 ```
 
-**Result** (5-node ring, seed 42, job `d9roetfpemts73cssj00` on
-`ibm_marrakesh`, 2026-08-08): **7 seconds of QPU time**; mean
+**Single-seed result** (5-node ring, seed 42, job `d9roetfpemts73cssj00`
+on `ibm_marrakesh`, 2026-08-08): **7 seconds of QPU time**; mean
 `|⟨Z_v⟩_hardware - ⟨Z_v⟩_ideal| = 0.050`; the propagation *signal*
 survives noise at **Pearson r = 0.945** across all 20 (node, step) pairs.
+
+**Does that hold up across seeds? We checked — and unlike Pilot 2, it
+does, cleanly.** Same pre-registration discipline: acceptance rule
+(`max |ideal Δ⟨Z_v⟩| > 0.15`) fixed before touching hardware, using only
+free classical simulation. All 20 of the first 20 seeds tried (0–19)
+passed, so no filtering was needed. All 160 circuits were batched into
+one job (`d9stjkopdb6s73e6f9d0` on `ibm_marrakesh`, 2026-08-10, **90
+seconds of QPU time**).
+
+| | Single seed (42) | 20-seed replication |
+|---|---|---|
+| Correlation, per seed (n=20 each) | r=0.945 | **mean r=0.969, std. 0.024** — every seed above r=0.88 |
+| Correlation, pooled (n=400) | — | **r=0.980** |
+| Correlation, large-signal points only (n=131) | — | **r=0.991** — higher, not lower, than pooled |
+| Compression factor (real/ideal slope) | — | mean 0.857, std. 0.066 |
+
+```bash
+python -c "from ibm_validation.submit_z_multiseed import verify_preregistration, PREREGISTERED_SEEDS; assert verify_preregistration() == PREREGISTERED_SEEDS"
+python -c "from ibm_validation.submit_z_multiseed import submit; submit(confirm=True)"
+```
+
+Full write-up, including why Pilot 1 replicates so much more cleanly
+than Pilot 2: [docs/IBM_QUANTUM_VALIDATION.md](docs/IBM_QUANTUM_VALIDATION.md) §6.
 
 ### Pilot 2: two-copy Renyi-2 entropy
 
@@ -355,8 +378,8 @@ python -c "from ibm_validation.submit_renyi2_multiseed import verify_preregistra
 python -c "from ibm_validation.submit_renyi2_multiseed import submit; submit(confirm=True)"
 ```
 
-Pilot 1 remains single-seed; extending the same pre-registered-replication
-treatment to it is noted in [docs/ROADMAP.md](docs/ROADMAP.md).
+Extending either pilot's pre-registered-replication treatment to more
+topologies and system sizes is noted in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Honest limitations
 
@@ -380,11 +403,13 @@ treatment to it is noted in [docs/ROADMAP.md](docs/ROADMAP.md).
 - Neither hardware pilot measures `K_v`'s own von Neumann entropy: Pilot
   1 measures a non-entropy proxy, Pilot 2 measures a genuine but
   differently-indexed (Renyi-2) entropy. Both are confined to a single
-  small topology, with no error mitigation applied. Pilot 1 remains
-  single-seed; Pilot 2's 20-seed pre-registered replication shows a real
-  but moderate effect (`r=0.41`, `p=0.008`) with substantial seed-to-seed
-  variability (55% peak-timing match; compression factor `0.52±0.31`) —
-  weaker than its original single-seed result suggested.
+  small topology, with no error mitigation applied. Both pilots now have
+  a pre-registered 20-seed replication, and the two tell different
+  stories: Pilot 1's holds up tightly (per-seed `r=0.969±0.024`, every
+  seed above `r=0.88`); Pilot 2's shows a real but moderate effect
+  (`r=0.41`, `p=0.008`) with substantial seed-to-seed variability (55%
+  peak-timing match; compression factor `0.52±0.31`) — weaker than its
+  original single-seed result suggested.
 - No general bond-dimension-limited contraction *engine* exists for
   arbitrary graphs (only a direct SVD truncation for a 1D chain) — see
   [docs/ROADMAP.md](docs/ROADMAP.md).

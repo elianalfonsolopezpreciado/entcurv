@@ -207,13 +207,72 @@ bit-reproducible from a seed. `ibm_validation.reference.ideal_trajectory`
 (the classical side) is exactly reproducible; the real-device
 measurement is not, because the device's calibration (gate fidelities,
 readout error, T1/T2 times) drifts from job to job. The specific numbers
-reported in the paper (mean absolute error 0.050, Pearson `r=0.945`) are
-tied to job `d9roetfpemts73cssj00` on `ibm_marrakesh`, submitted
-2026-08-08, and a rerun with the identical seed and circuit will land on
-a different (though, if the pipeline and device are both healthy,
-qualitatively similar) result.
+reported in the paper for the single-seed pilot (mean absolute error
+0.050, Pearson `r=0.945`) are tied to job `d9roetfpemts73cssj00` on
+`ibm_marrakesh`, submitted 2026-08-08; the 20-seed replication numbers
+(Section 6 below) are tied to job `d9stjkopdb6s73e6f9d0` on
+`ibm_marrakesh`, submitted 2026-08-10. A rerun with the identical seeds
+and circuits will land on a different (though, if the pipeline and
+device are both healthy, qualitatively similar) result.
 
-## 6. Extending this pilot
+## 6. Multi-seed replication (pre-registered)
+
+The single-seed result above (seed 42) cannot by itself distinguish "this
+protocol reliably tracks the ideal signal" from "this seed happened to
+land well" — the same concern that motivated Pilot 2's multi-seed
+replication (see `RENYI2_PROTOCOL.md`). We applied the identical
+pre-registration discipline here, via `ibm_validation/submit_z_multiseed.py`:
+
+- **Acceptance rule, fixed before touching hardware**: seed range 0–19,
+  `ring(5)`, same construction as the single-seed pilot; accept a seed if
+  `max_{node,step} |ideal delta Z_v| > 0.15` (well above the
+  ~0.01–0.05 noise floor the single-seed pilot's rehearsal established).
+  A free classical scan found `delta_Z_v`'s ideal signal both stronger
+  and far more consistently present than Renyi-2's (median peak signal
+  0.52 vs. 0.05), so the first 20 seeds tried (0–19) all pass — no
+  filtering of a larger range was needed. `verify_preregistration()`
+  recomputes `PREREGISTERED_SEEDS` from the rule itself, the same pattern
+  as the Renyi-2 replication.
+- All 160 circuits (20 seeds × 8 circuits each) were batched into one
+  job, submitted to `ibm_marrakesh` (job `d9stjkopdb6s73e6f9d0`,
+  2026-08-10), and completed in **90 seconds of QPU time**.
+
+**Unlike Pilot 2, this replication is unambiguously good news for the
+original single-seed number:**
+
+| Statistic | Single seed (42) | 20-seed replication |
+|---|---|---|
+| Correlation, pooled (`n=400`, seed×node×step) | — | `r=0.980`, `p≈2e-280` |
+| Correlation, per seed (`n=20` each, mirrors the single-seed statistic) | `r=0.945` | mean `r=0.969`, **std. 0.024**, range 0.888–0.997 |
+| Correlation restricted to large-signal points only (`|delta_ideal|>0.15`, `n=131`) | — | `r=0.991` — *higher*, not lower, than the pooled value |
+| Compression factor (regression slope, real vs. ideal) | — | mean 0.857, std. 0.066 |
+
+Regenerate the figure and all numbers above with:
+
+```bash
+python -m ibm_validation.make_z_multiseed_figure ibm_quantum_results/ibm_z_multiseed_ibm_marrakesh_d9stjkopdb6s73e6f9d0.csv
+```
+
+Two things worth noting about why this one replicated so much more
+cleanly than Pilot 2's:
+
+1. **No trivial-near-zero-point inflation.** Unlike Pilot 2, where the
+   pooled `r=0.67` was substantially propped up by `t=0,1` points sitting
+   near the origin by construction (the zero-immediate-effect invariant),
+   restricting Pilot 1's replication to only the largest-signal points
+   *increases* `r` (0.980 → 0.991) rather than decreasing it — the
+   correlation is not an artifact of easy agreement near zero.
+2. **Circuit cost.** `delta_Z_v(t)` is measured from an 8-circuit job at
+   5 qubits/circuit (one measurement setting, single-qubit expectation
+   value); Pilot 2's Renyi-2 protocol needs `2N=10` qubits/circuit (two
+   full copies) and a higher-order, cross-copy parity statistic. More
+   qubits and more circuit depth give real device noise more opportunity
+   to act, and a more fragile, higher-order observable amplifies whatever
+   noise does act — a plausible mechanistic reason Pilot 1 tolerates
+   hardware noise more gracefully than Pilot 2, consistent across every
+   seed tested rather than just the one each pilot originally reported.
+
+## 7. Extending this pilot
 
 Natural next steps, none of which are attempted in this repo (see the
 paper's Discussion, "What would be needed to connect to real gravity",
