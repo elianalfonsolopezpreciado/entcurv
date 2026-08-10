@@ -109,10 +109,10 @@ python -c "from ibm_validation.submit_real import submit; submit(confirm=True)"
 python -m ibm_validation.make_paper_figure ibm_quantum_results/<your_new_csv>
 ```
 
-**Pilot 2** (Figure 9; correct transition timing, ~0.44x magnitude
-compression, 11s QPU time, the two-copy Renyi-2 protocol — *not* reported
-as a Pearson correlation, since `n=4` steps is too few for that to be a
-meaningful effect-size statistic, see
+**Pilot 2, single-seed** (Figure 9; correct transition timing, ~0.44x
+magnitude compression, 11s QPU time, the two-copy Renyi-2 protocol —
+*not* reported as a Pearson correlation, since `n=4` steps is too few for
+that to be a meaningful effect-size statistic, see
 [RENYI2_PROTOCOL.md](RENYI2_PROTOCOL.md)): `ibm_validation/renyi2.py`
 and `ibm_validation/submit_renyi2_real.py`.
 
@@ -122,15 +122,28 @@ python -m ibm_validation.noisy_rehearsal_renyi2
 python -c "from ibm_validation.submit_renyi2_real import submit; submit(confirm=True)"
 ```
 
+**Pilot 2, 20-seed pre-registered replication** (Figure 10; `r=0.41`
+on signal-bearing steps, 55% peak-timing match, compression factor
+`0.52±0.31` — the honest, more modest picture that replaces the
+single seed's clean-looking result, see
+[RENYI2_PROTOCOL.md](RENYI2_PROTOCOL.md)): `ibm_validation/submit_renyi2_multiseed.py`.
+
+```bash
+python -c "from ibm_validation.submit_renyi2_multiseed import verify_preregistration, PREREGISTERED_SEEDS; assert verify_preregistration() == PREREGISTERED_SEEDS"
+python -c "from ibm_validation.submit_renyi2_multiseed import submit; submit(confirm=True)"
+```
+
 Stages before the final real-hardware submission are free and reproduce
-exactly for both pilots; **the real-hardware submission step cannot be
-bit-reproduced for either** — a real device's calibration drifts between
-runs, so a fresh submission with the identical seed and circuits will
-land on a different (though, if the device and pipeline are both
-healthy, qualitatively similar) result. The specific numbers in the
-paper are tied to job `d9roetfpemts73cssj00` on `ibm_marrakesh` (Pilot 1)
-and job `d9s0ed9dsedc73ah73g0` on `ibm_fez` (Pilot 2), both submitted
-2026-08-08, and are not expected to reproduce exactly on a rerun.
+exactly for all three real-hardware jobs; **the real-hardware submission
+step cannot be bit-reproduced for any of them** — a real device's
+calibration drifts between runs, so a fresh submission with the
+identical seeds and circuits will land on a different (though, if the
+device and pipeline are both healthy, qualitatively similar) result. The
+specific numbers in the paper are tied to job `d9roetfpemts73cssj00` on
+`ibm_marrakesh` (Pilot 1, 2026-08-08), job `d9s0ed9dsedc73ah73g0` on
+`ibm_fez` (Pilot 2 single-seed, 2026-08-08), and job
+`d9siudvpemts73ctpk6g` on `ibm_marrakesh` (Pilot 2 20-seed replication,
+2026-08-09), and are not expected to reproduce exactly on a rerun.
 
 ## Sections 2–4: model definition, no figures
 

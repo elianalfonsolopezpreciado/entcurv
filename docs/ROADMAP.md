@@ -80,18 +80,20 @@ picking this up.
    source of potential subtle bugs to attempt alongside everything else
    in this revision, and is left as the natural next step for whoever
    picks this up.
-8. **A systematic hardware noise-vs-depth study**: more seeds, more
-   topologies, more evolution steps, on real IBM Quantum hardware, to
+8. **A systematic hardware noise-vs-depth study**: more topologies, more
+   evolution steps, more system sizes, on real IBM Quantum hardware, to
    test the falsifiable prediction stated in the paper's Discussion
    section ("hardware/ideal correlation should degrade with depth, not
-   stay flat or collapse to zero"). A pre-registered multi-seed version of
-   Pilot 2 specifically (Section 7.6 of the paper) — selecting seeds by an
-   ideal-signal-strength threshold declared in advance, then reporting
-   mean/spread of measured-vs-ideal agreement over the accepted seeds —
-   would also finally give Pilot 2 an actual effect-size estimate, which
-   its current $n=4$ pilot deliberately does not claim to provide.
-   Requires either a paid QPU-time plan or patience across many monthly
-   10-minute allowances.
+   stay flat or collapse to zero"). **Partially done**: a pre-registered
+   20-seed replication of Pilot 2 (Section 7.7 of the paper,
+   `ibm_validation/submit_renyi2_multiseed.py`) gave Pilot 2 an actual
+   effect-size estimate for the first time (`r=0.41`, `p=0.008`, `n=40`
+   on the signal-bearing steps) — real but moderate, with substantial
+   seed-to-seed variability (peak-timing match only 55%; compression
+   factor `0.52±0.31`). What remains: the same pre-registered-replication
+   treatment for Pilot 1, and extending either pilot to more topologies
+   and system sizes, which requires either a paid QPU-time plan or
+   patience across many monthly 10-minute allowances.
 9. **An analogous entropic-curvature-style metric for classical sequence
    models** (spiking neural networks, hyperdimensional computing): if a
    `K_v`-like second-difference-of-an-information-quantity construction

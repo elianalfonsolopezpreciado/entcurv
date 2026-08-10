@@ -320,22 +320,43 @@ python -m ibm_validation.noisy_rehearsal_renyi2   # free, local
 python -c "from ibm_validation.submit_renyi2_real import submit; submit(confirm=True)"
 ```
 
-**Result** (5-node ring, seed 39 — chosen for a large ideal signal, job
-`d9s0ed9dsedc73ah73g0` on `ibm_fez`, 2026-08-08): **11 seconds of QPU
-time**; the hardware run places the signal transition at exactly the
-predicted step ($t{=}2$) and reproduces its magnitude to within a
-roughly constant compression factor (≈0.44×, consistent with
-depolarizing noise). We deliberately do **not** report a Pearson
-correlation here — with only 4 steps, any reasonably-ordered pair of
-curves produces a large correlation coefficient by construction, so it
-would not be a meaningful effect-size statistic (unlike Pilot 1's
-`r=0.945` over 20 points).
+**Single-seed result** (5-node ring, seed 39 — chosen for a large ideal
+signal, job `d9s0ed9dsedc73ah73g0` on `ibm_fez`, 2026-08-08): **11
+seconds of QPU time**; the hardware run places the signal transition at
+exactly the predicted step ($t{=}2$) and reproduces its magnitude to
+within a compression factor of ≈0.44×. We deliberately did **not** report
+a Pearson correlation here — with only 4 steps, any reasonably-ordered
+pair of curves produces a large correlation coefficient by construction.
 
-Both pilots are single-seed, single-topology feasibility demonstrations,
-not systematic hardware studies — see
-[docs/IBM_QUANTUM_VALIDATION.md](docs/IBM_QUANTUM_VALIDATION.md) and
-[docs/RENYI2_PROTOCOL.md](docs/RENYI2_PROTOCOL.md) for what a systematic
-version of either would need.
+**Does that clean result generalize? We checked, honestly — it partially
+does.** A single seed can't distinguish "this protocol works" from "this
+seed got lucky," so we ran a **pre-registered 20-seed replication**: the
+acceptance rule (seed range 0–199, accept if ideal signal `>0.10`) was
+fixed *before* touching hardware, using only free classical simulation.
+It accepted exactly 20 seeds; all 160 circuits were batched into one job
+(`d9siudvpemts73ctpk6g` on `ibm_marrakesh`, 2026-08-09, **90 seconds of
+QPU time**). The result is real, but more modest than the single seed
+suggested:
+
+| | Single seed (39) | 20-seed replication |
+|---|---|---|
+| Peak-timing match | exact | **11/20 (55%)** — above the 25% chance rate, not "always" |
+| Compression factor | 0.44× | **mean 0.52, std. 0.31** — spread nearly as large as the mean |
+| Correlation (signal steps) | not computable (n=4) | **r=0.41, p=0.008, n=40** — real, significant, moderate |
+
+We report this as a net improvement to the paper's evidentiary standard,
+not a retraction: an anecdote explicitly flagged as too small to support
+a correlation statistic has been replaced by an actual effect-size
+estimate, obtained from a rule fixed before seeing any real-hardware
+data. Full write-up: [docs/RENYI2_PROTOCOL.md](docs/RENYI2_PROTOCOL.md).
+
+```bash
+python -c "from ibm_validation.submit_renyi2_multiseed import verify_preregistration, PREREGISTERED_SEEDS; assert verify_preregistration() == PREREGISTERED_SEEDS"
+python -c "from ibm_validation.submit_renyi2_multiseed import submit; submit(confirm=True)"
+```
+
+Pilot 1 remains single-seed; extending the same pre-registered-replication
+treatment to it is noted in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Honest limitations
 
@@ -358,11 +379,12 @@ version of either would need.
   exact, size-independence.
 - Neither hardware pilot measures `K_v`'s own von Neumann entropy: Pilot
   1 measures a non-entropy proxy, Pilot 2 measures a genuine but
-  differently-indexed (Renyi-2) entropy. Both are single-seed,
-  single-topology, with no error mitigation applied, and Pilot 2 reports
-  timing/compression-factor evidence rather than a correlation
-  coefficient, since its 4-step sample is too small for that to be
-  meaningful.
+  differently-indexed (Renyi-2) entropy. Both are confined to a single
+  small topology, with no error mitigation applied. Pilot 1 remains
+  single-seed; Pilot 2's 20-seed pre-registered replication shows a real
+  but moderate effect (`r=0.41`, `p=0.008`) with substantial seed-to-seed
+  variability (55% peak-timing match; compression factor `0.52±0.31`) —
+  weaker than its original single-seed result suggested.
 - No general bond-dimension-limited contraction *engine* exists for
   arbitrary graphs (only a direct SVD truncation for a 1D chain) — see
   [docs/ROADMAP.md](docs/ROADMAP.md).

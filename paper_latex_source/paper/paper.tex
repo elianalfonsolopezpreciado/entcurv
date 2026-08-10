@@ -82,18 +82,22 @@ validation, we translate the identical, seed-matched control/quenched
 circuit pair into Qiskit and execute it on real IBM Quantum hardware
 under a free-tier budget of 10 QPU-minutes per month. A first pilot
 measures a cheap single-qubit proxy signal (Pearson $r=0.945$ between the
-ideal and hardware-measured response, 7 seconds of QPU time); a second,
-upgraded pilot instead measures an actual Renyi-2 entropy of a small
-region via a two-copy destructive-SWAP-test protocol (Ekert et al. 2002),
-verified exactly against classical simulation before use: the hardware
-run places the signal transition at exactly the predicted step and
-reproduces its magnitude to within a roughly constant compression factor
-($\approx 0.44\times$, consistent with depolarizing noise), from a
-genuine entropy measurement rather than a proxy observable, in 11 seconds
-of QPU time (we do not report a Pearson correlation for this 4-step pilot,
-since a correlation coefficient computed from $n=4$ points is not a
-meaningful effect-size statistic). We discuss these results in the
-context of proposals
+ideal and hardware-measured response, $n=20$, 7 seconds of QPU time); a
+second, upgraded pilot instead measures an actual Renyi-2 entropy of a
+small region via a two-copy destructive-SWAP-test protocol (Ekert et al.
+2002), verified exactly against classical simulation before use: a single
+seed places the signal transition at exactly the predicted step and
+compresses its magnitude by $\approx 0.44\times$ (11 seconds of QPU time;
+$n=4$ steps, too few for a meaningful correlation statistic). We then
+tested whether that clean result generalizes with a pre-registered,
+20-seed replication (rule fixed before touching hardware, 90 seconds of
+QPU time): it partially does -- a real, statistically significant
+correlation on the signal-bearing steps ($r=0.41$, $p=0.008$, $n=40$) --
+but the single seed's precision was not representative (peak-timing match
+in $11/20$ seeds; compression factor $0.52\pm0.31$, a spread nearly as
+large as its mean). We report this honestly as a moderate, replicated
+effect rather than let the favorable single seed stand as the pilot's
+headline result. We discuss these results in the context of proposals
 connecting entanglement and emergent geometry, being explicit about what
 has and has not been established -- including what calibrating against
 product/Bell/GHZ/W states does and does not establish relative to
@@ -287,10 +291,13 @@ trajectory pair into hardware-executable circuits and run them on real
 IBM Quantum superconducting hardware: first a cheap single-qubit proxy
 signal, then an upgraded protocol measuring an actual Renyi-2 entropy of
 a small region via a two-copy destructive-SWAP test, verified exactly
-against classical simulation beforehand -- quantifying how physical noise
-degrades the perturbation-response signal relative to the exact
-simulation, within the constraints of a free-tier cloud-access budget
-(Section \ref{sec:hardware}).
+against classical simulation beforehand, and finally a pre-registered
+20-seed replication of that upgraded protocol testing whether a single
+favorable seed's clean result generalizes (it does, but more weakly than
+that seed suggested) -- quantifying how physical noise degrades the
+perturbation-response signal relative to the exact simulation, within
+the constraints of a free-tier cloud-access budget (Section
+\ref{sec:hardware}).
 \end{enumerate}
 
 Throughout, we are careful to distinguish what is a \emph{definition}
@@ -1365,18 +1372,13 @@ in this section, rather than a failure of the depolarizing-noise
 explanation itself: both the real device and the simulated model show
 compression, in the same direction and the same order of magnitude, just
 not numerically identical. Claim (ii) (correct
-transition timing) and the roughly constant compression factor in (iii)
-are the results we consider genuinely supported by this pilot; we regard
-a headline correlation coefficient from 4 points as more likely to
-mislead a reader about the strength of the evidence than to summarize it
-usefully. A pre-registered multi-seed pilot -- selecting seeds by a
-threshold on ideal signal strength declared in advance, then reporting
-the mean and spread of measured-vs-ideal agreement over the accepted
-seeds -- would give an actual effect-size estimate; we did not run one
-here (it would cost on the order of 10--20 additional 11-second jobs,
-comfortably within a monthly budget spread over time, but a departure
-from the single-pilot scope of this paper) and identify it as the
-natural next step in Section \ref{sec:discussion}.
+transition timing) and the compression factor in (iii) are what a single
+seed can support; we regard a headline correlation coefficient from 4
+points as more likely to mislead a reader about the strength of the
+evidence than to summarize it usefully. Whether $0.44\times$ compression
+and exact transition timing are typical of this protocol, or favorable
+particulars of this one seed, is exactly what a single pilot cannot
+answer -- Section \ref{subsec:renyi2-multiseed} answers it.
 
 \begin{figure}[htbp]
 \centering
@@ -1388,59 +1390,146 @@ dashed line is $y=x$. The hardware run places the transition at exactly
 $t=2$, matching the ideal prediction, while compressing the signal's
 magnitude by a roughly constant factor ($\approx 0.44\times$) at the two
 steps where it is nonzero -- consistent with depolarizing noise. We do
-not report a correlation coefficient for this 4-point comparison; see
-Section \ref{subsec:renyi2-pilot} for why.}
+not report a correlation coefficient for this 4-point comparison (Section
+\ref{subsec:renyi2-pilot}); Section \ref{subsec:renyi2-multiseed} tests
+whether this specific, clean-looking result generalizes across seeds --
+it does not, fully, and we report that honestly rather than let this
+single figure stand as the pilot's final word.}
 \label{fig:renyi2-hardware}
 \end{figure}
+
+\subsection{Multi-seed replication (pre-registered)}
+\label{subsec:renyi2-multiseed}
+
+A single seed cannot distinguish ``this protocol reliably tracks the
+ideal signal'' from ``this seed happened to land well.'' We tested this
+directly with a pre-registered replication, run on real hardware after
+this revision's initial review: the acceptance rule (seed range
+$0$--$199$, accept if $\max(|\Delta\mathrm{Tr}(\rho_A^2)(t{=}2)|,
+|\Delta\mathrm{Tr}(\rho_A^2)(t{=}3)|) > 0.10$, a threshold set above the
+$\approx 0.08$--$0.09$ noise floor established by the calibrated
+rehearsal) was fixed and applied mechanically, using only free classical
+simulation, \emph{before} any of these circuits touched real hardware.
+Applied to seeds $0$--$199$ this accepts exactly 20 seeds (including seed
+$39$, which satisfies the rule on its own merits rather than being
+re-selected): $3, 4, 7, 12, 39, 40, 48, 52, 55, 59, 61, 96, 98, 107, 129,
+156, 162, 168, 192, 199$. All 20 seeds' circuits (160 total: control and
+quenched at 4 steps each) were batched into a single job, submitted to
+\texttt{ibm\_marrakesh} (job \texttt{d9siudvpemts73ctpk6g}), and
+completed in \textbf{90 seconds of charged QPU time}.
+
+\paragraph{Results: real, significant, and more modest than the single
+seed suggested.} Pooling all 80 (seed, step) pairs gives Pearson
+$r=0.673$ ($p=8\times10^{-12}$) between ideal and hardware-measured
+$\Delta\mathrm{Tr}(\rho_A^2)(t)$ -- but this number is inflated by the
+$t=0,1$ steps, where the ideal value is exactly zero (the
+zero-immediate-effect invariant) and the hardware value is small by
+construction, so both are trivially close to the origin regardless of
+whether the protocol tracks anything nontrivial. Restricted to the two
+steps that actually carry signal ($t=2,3$; $n=40$), the correlation drops
+to $r=0.412$ ($p=0.0083$) -- still a genuine, statistically significant
+positive relationship, but a moderate one, not the near-perfect picture
+the single seed showed. Two further findings, neither of which the
+single-seed pilot could have revealed: (i) the hardware run places its
+\emph{peak} signal at the same step the ideal prediction does in
+$11/20$ seeds ($55\%$) -- well above the $25\%$ base rate of matching one
+of 4 possible steps by chance, but far from the ``always'' one seed
+suggested; and (ii) the compression factor itself (real/ideal magnitude
+at the ideal peak step) has mean $0.52$ with standard deviation $0.31$
+across the 20 seeds (Figure \ref{fig:renyi2-multiseed}, right) --
+standard deviation nearly as large as the mean, and spanning a range from
+$0$ (seed $156$: no resolvable signal above noise at the correct step) to
+$1.08$ (a case where noise happened to \emph{increase}, not only
+compress, the measured difference, which the ``depolarizing noise can
+only compress'' argument in Section \ref{subsec:renyi2-pilot} does not
+rule out once one accounts for finite-shot statistical fluctuation on top
+of the depolarizing mean). Seed $39$'s $0.44\times$ sits within this
+distribution but is not its center; reporting it alone, as the original
+single-seed pilot did, was accurate for that seed and not misleading
+about the specific numbers, but would have been misleading about how
+representative those numbers are -- which is exactly why we did not stop
+at one seed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/renyi2_multiseed_validation.png}
+\caption{Left: ideal vs.\ hardware-measured $|\Delta\mathrm{Tr}(\rho_A^2)(t)|$
+across all 80 (seed, step) points from the 20-seed replication; gray
+points are the near-zero $t=0,1$ steps, red points the signal-bearing
+$t=2,3$ steps ($r=0.41$ among red points alone, vs.\ $r=0.67$ pooling
+everything, illustrating how much of the pooled correlation is driven by
+trivial near-origin agreement). Right: distribution of the compression
+factor (real/ideal at the ideal peak step) across the 20 seeds -- mean
+$0.52$, std.\ $0.31$; the single-seed pilot's $0.44$ (dotted line) is
+unremarkable within this spread, not a representative center.}
+\label{fig:renyi2-multiseed}
+\end{figure}
+
+\paragraph{How this should update the reader's picture of Pilot 2.} The
+headline claim shifts from ``the hardware run reproduces the ideal
+signal's timing and magnitude'' (defensible for one seed, not
+established in general) to: \emph{there is a real, statistically
+significant, moderate-strength relationship between the ideal and
+hardware-measured perturbation-response signal, with substantial
+seed-to-seed variability in both peak timing and magnitude}. This is a
+weaker claim than the single-seed figure alone suggests, and we regard
+reporting it as a net improvement to this paper's evidentiary standard,
+not a retraction: an anecdote we had already flagged as too small to
+support a correlation statistic ($n=4$) has been replaced by an actual
+effect-size estimate ($n=40$ on the steps that matter), obtained by a
+rule fixed before touching hardware rather than chosen after seeing
+results.
 
 \subsection{Limitations specific to this pilot}
 \label{subsec:hardware-limitations}
 
 Both pilots are feasibility demonstrations, not a systematic hardware
-study, and we are explicit about why: (i) each uses a single random seed
-(seed $39$ for Pilot 2 was deliberately chosen among several tried for
-having a large ideal signal, not blindly fixed in advance -- a
-seed-selection procedure we disclose rather than hide, since it means
-Pilot 2's specific quantitative result should not be read as typical of
-an arbitrary seed) and a single, small topology (a 5-node ring), chosen
-to fit comfortably inside the monthly QPU-time budget, not because larger
-or more varied experiments were attempted and discarded; (ii) neither
-$\Delta Z_v(t)$ (Pilot 1) nor $\Delta\mathrm{Tr}(\rho_A^2)(t)$ (Pilot 2)
-is a hardware measurement of $K_v$ itself -- Pilot 2 is a genuine entropy
-(Renyi-2) but a different R\'enyi index from the von Neumann entropy
-$K_v$ is built from, a smaller gap than Pilot 1's non-entropy proxy, but
-still a gap, for the tomography-cost reasons of Section
-\ref{subsec:why-not-kv}; (iii) no error mitigation (e.g.\ zero-noise
-extrapolation, readout-error correction) was applied to either pilot, so
-the reported deviations reflect raw device noise, not a best-case
-mitigated result; (iv) Pilot 2's evidence is limited to $n=4$ steps and a
-single ball, which is why we report its exact transition timing and
-compression ratio (Section \ref{subsec:renyi2-pilot}) rather than a
-correlation coefficient -- a genuine effect-size estimate would need the
-larger-$n$ statistical treatment Section \ref{subsec:stats-v2} applies to
-the classical results, via a pre-registered multi-seed pilot we identify
-as future work rather than attempt here; and (v) a real
-device's calibration drifts from job to job, so both results are
-snapshots of specific IBM Quantum devices on 2026-08-08 and should not be
-expected to reproduce bit-for-bit on a rerun, even with identical seeds
-and circuits (Qiskit's noiseless simulators, by contrast, are exactly
-reproducible from a seed, which is why Sections
-\ref{sec:model}--\ref{sec:results} rely on them for the paper's main
-results). We regard the central finding of this section -- that a
+study, and we are explicit about why: (i) Pilot 1 uses a single random
+seed, and Pilot 2's single-seed sub-pilot (Section
+\ref{subsec:renyi2-pilot}) used one seed ($39$) deliberately chosen among
+several tried for having a large ideal signal -- a seed-selection
+procedure we disclosed rather than hid, and precisely the limitation the
+20-seed replication (Section \ref{subsec:renyi2-multiseed}) was designed
+to address; both pilots remain confined to a single, small topology (a
+5-node ring), chosen to fit comfortably inside the monthly QPU-time
+budget, not because larger or more varied experiments were attempted and
+discarded; (ii) neither $\Delta Z_v(t)$ (Pilot 1) nor
+$\Delta\mathrm{Tr}(\rho_A^2)(t)$ (Pilot 2) is a hardware measurement of
+$K_v$ itself -- Pilot 2 is a genuine entropy (Renyi-2) but a different
+R\'enyi index from the von Neumann entropy $K_v$ is built from, a smaller
+gap than Pilot 1's non-entropy proxy, but still a gap, for the
+tomography-cost reasons of Section \ref{subsec:why-not-kv}; (iii) no
+error mitigation (e.g.\ zero-noise extrapolation, readout-error
+correction) was applied to any pilot, so the reported deviations reflect
+raw device noise, not a best-case mitigated result; (iv) even with the
+20-seed replication, the effect size on the signal-bearing steps is
+moderate ($r=0.41$) and the compression factor highly variable
+(std.\ $0.31$ on a mean of $0.52$) -- a real, statistically significant
+relationship, not a precise or reliably reproducible one at this sample
+size; and (v) a real device's calibration drifts from job to job, so all
+three jobs are snapshots of specific IBM Quantum devices at specific
+times (Pilot 1: \texttt{ibm\_marrakesh}, 2026-08-08; Pilot 2 single-seed:
+\texttt{ibm\_fez}, 2026-08-08; Pilot 2 multi-seed:
+\texttt{ibm\_marrakesh}, 2026-08-09) and should not be expected to
+reproduce bit-for-bit on a rerun, even with identical seeds and circuits
+(Qiskit's noiseless simulators, by contrast, are exactly reproducible
+from a seed, which is why Sections \ref{sec:model}--\ref{sec:results}
+rely on them for the paper's main results). We regard the central
+finding of this section as genuine but appropriately modest: a
 physically meaningful signal survives real hardware noise in both
-pilots, with the qualitative signal preserved even as the measured
-quantity moves from a non-entropy proxy (Pilot 1, $r=0.945$ over $n=20$
-points) to a genuine Renyi-2 entropy (Pilot 2, correct transition timing
-and a consistent $\approx 0.44\times$ compression factor over $n=4$
-points -- too few for a correlation coefficient, but not too few to
-check \emph{when} the signal appears) -- as a genuine, if
-still modest, result: it demonstrates the translation and verification
+pilots -- Pilot 1's non-entropy proxy correlates at $r=0.945$ ($n=20$);
+Pilot 2's genuine Renyi-2 entropy correlates at a more moderate
+$r=0.41$ ($n=40$, signal-bearing steps only, pre-registered) -- weaker
+evidence than a single favorable seed suggested, but real, replicated,
+and obtained honestly. It demonstrates the translation and verification
 pipeline is correct end-to-end for two different observables, and that
 the perturbation-propagation phenomenon studied throughout this paper is
-not solely a classical-simulation artifact. A hardware measurement of
-$K_v$'s own von Neumann entropy, rather than a proxy or a different
-R\'enyi index, is identified as future work in Section
-\ref{sec:discussion}.
+not solely a classical-simulation artifact, without overstating how
+precisely hardware reproduces the ideal prediction. A hardware
+measurement of $K_v$'s own von Neumann entropy, rather than a proxy or a
+different R\'enyi index, remains future work (Section
+\ref{sec:discussion}), as does extending the pre-registered-replication
+approach itself to Pilot 1 and to other topologies.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -1636,16 +1725,21 @@ consistent with this and provides a template for a more systematic test.
 response measured in Section \ref{sec:hardware} reflects genuine circuit
 dynamics rather than device artifacts, hardware/ideal agreement should
 degrade as evolution depth (and hence accumulated two-qubit gate count)
-increases, and this should hold for more than one choice of measured
-observable. Both pilots are consistent with this so far: Pilot 1's
-$\Delta Z_v(t)$ correlates with the ideal signal at $r=0.945$ ($n=20$);
-Pilot 2's $\Delta\mathrm{Tr}(\rho_A^2)(t)$, a differently-indexed quantity
-measured by an entirely different circuit (two copies vs.\ one),
-independently and correctly places the transition step and compresses
-the signal by a consistent factor rather than an erratic one. A
+increases, and a genuine (if noisy) relationship should hold for more
+than one choice of measured observable, tested at more than one seed.
+Both pilots are consistent with this: Pilot 1's $\Delta Z_v(t)$
+correlates with the ideal signal at $r=0.945$ ($n=20$); Pilot 2's
+$\Delta\mathrm{Tr}(\rho_A^2)(t)$, a differently-indexed quantity measured
+by an entirely different circuit (two copies vs.\ one), correlates more
+moderately but still significantly at $r=0.41$ ($n=40$, pre-registered
+20-seed replication, Section \ref{subsec:renyi2-multiseed}) -- weaker
+than Pilot 1, and with substantial seed-to-seed variability in exact
+timing and magnitude, but a real relationship rather than noise. A
 systematic hardware study across more steps, seeds, and observables
 finding no depth dependence, or finding either signal collapse toward
-pure noise, would undercut the reading of the pilot runs reported here.
+pure noise (a Pilot-2-style correlation indistinguishable from $r=0$ at
+comparable $n$), would undercut the reading of the pilot runs reported
+here.
 \end{itemize}
 
 \section{Conclusion}
@@ -1685,12 +1779,15 @@ of discrete quantum states. As a step beyond simulation, Section
 \ref{sec:hardware} shows that this perturbation-response signal survives
 measurement on real quantum hardware under a free-tier budget in two
 independent ways -- a cheap proxy ($r=0.945$, $n=20$) and, in this
-revision, an actual entropy measurement that correctly times the signal
-transition and compresses it by a consistent factor -- evidence
-that the phenomenon studied throughout this paper is not solely an
-artifact of noiseless classical simulation, even though a genuine
-hardware measurement of $K_v$'s own von Neumann entropy remains future
-work.
+revision, an actual entropy measurement that correlates with the ideal
+prediction at a real, statistically significant, though moderate level
+once tested across a pre-registered 20-seed replication rather than one
+favorable seed ($r=0.41$, $n=40$) -- evidence that the phenomenon studied
+throughout this paper is not solely an artifact of noiseless classical
+simulation, reported at the strength the replicated evidence actually
+supports rather than the stronger impression a single seed gave, even
+though a genuine hardware measurement of $K_v$'s own von Neumann entropy
+remains future work.
 
 \section*{Reproducibility}
 
@@ -1730,11 +1827,14 @@ the 32-test \texttt{entcurv} suite, since it depends on a live cloud
 service rather than being self-contained); each is exactly reproducible
 up to the real device's noise, and the specific reported deviations and
 correlations are tied to job \texttt{d9roetfpemts73cssj00} on
-\texttt{ibm\_marrakesh} (Pilot 1, 2026-08-08) and job
-\texttt{d9s0ed9dsedc73ah73g0} on \texttt{ibm\_fez} (Pilot 2, 2026-08-08)
--- a real device's calibration drifts over time, so a rerun with the
-identical seeds and circuits is not expected to reproduce bit-for-bit,
-unlike every other result in this paper.
+\texttt{ibm\_marrakesh} (Pilot 1, 2026-08-08), job
+\texttt{d9s0ed9dsedc73ah73g0} on \texttt{ibm\_fez} (Pilot 2 single-seed,
+2026-08-08), and job \texttt{d9siudvpemts73ctpk6g} on
+\texttt{ibm\_marrakesh} (Pilot 2 20-seed replication,
+\texttt{ibm\_validation/submit\_renyi2\_multiseed.py}, 2026-08-09) -- a
+real device's calibration drifts over time, so a rerun with the identical
+seeds and circuits is not expected to reproduce bit-for-bit, unlike every
+other result in this paper.
 
 \bibliographystyle{plain}
 \begin{thebibliography}{99}
